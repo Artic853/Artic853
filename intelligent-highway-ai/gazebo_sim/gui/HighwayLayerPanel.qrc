@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="/HighwayLayerPanel">
+    <file>HighwayLayerPanel.qml</file>
+  </qresource>
+</RCC>

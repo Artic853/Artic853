@@ -1,0 +1,51 @@
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python cache and environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.env
+
+# JavaScript dependencies
+node_modules/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+tmp/
+*.log
+
+# Native build output
+build/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+
+# Archives generated for sharing
+*.zip
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+
+# Generated report output
+output/

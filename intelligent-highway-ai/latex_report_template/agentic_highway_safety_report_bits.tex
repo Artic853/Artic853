@@ -1,0 +1,915 @@
+\documentclass[a4paper,oneside,openany]{book}
+
+\usepackage{graphicx,epsfig}
+\usepackage{amsmath,amssymb}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\renewcommand{\baselinestretch}{1}
+
+\setlength{\textheight}{9in}
+\setlength{\textwidth}{6.5in}
+\setlength{\headheight}{0in}
+\setlength{\headsep}{0in}
+\setlength{\topmargin}{0in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+\setlength{\parindent}{.3in}
+\pagestyle{plain}
+\let\cleardoublepage\clearpage
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!10}
+}
+
+\begin{document}
+\bibliographystyle{plain}
+\nocite{*}
+
+\large
+
+\thispagestyle{empty}
+\centerline{\bf A FINAL TERM REPORT}
+\vspace*{0.3cm}
+\centerline{\bf ON}
+\vspace*{0.3cm}
+\centerline{\bf AGENTIC AI FRAMEWORK FOR HIGHWAY SAFETY}
+\vspace*{0.3cm}
+\centerline{\bf USING MULTI-SENSOR FUSION AND TTC RISK ASSESSMENT}
+\vspace*{2cm}
+
+\centerline{BY}
+\vspace*{1cm}
+
+\begin{center}
+  \begin{tabular}{lll}
+    Name of the student & \hspace*{2cm} ID No. & \hspace*{2cm} Discipline \\
+    Shreya Kumari & \hspace*{2cm} F2024A3PS0382H & \hspace*{2cm} EEE \\
+  \end{tabular}
+\end{center}
+
+\vspace*{2cm}
+\begin{center}
+  {\bf Prepared in partial fulfillment of the \\
+  Practice School / Project Requirement}
+\end{center}
+
+\vspace*{0.5cm}
+\centerline{AT}
+\vspace*{1cm}
+\centerline{\bf BITS Pilani, Hyderabad Campus}
+\vspace{0.2cm}
+\centerline{\bf A Project Station of}
+\vspace{0.5cm}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=1.0in]{logo.png}
+\end{figure}
+
+\centerline{\bf BIRLA INSTITUTE OF TECHNOLOGY \& SCIENCE, PILANI}
+\vspace{0.2cm}
+\centerline{\bf HYDERABAD CAMPUS}
+\vspace*{0.5cm}
+\centerline{\bf July, 2026}
+\newpage
+
+\thispagestyle{empty}
+\centerline{\bf BIRLA INSTITUTE OF TECHNOLOGY \& SCIENCE, PILANI}
+\vspace*{0.2cm}
+\centerline{\bf Practice School Division}
+\vspace*{0.3cm}
+
+{\bf
+\begin{tabular}{p{6cm}p{8.5cm}}
+Station & CRRI \\
+Duration & 6 weeks \\
+Date of submission & July 2026 \\
+Title of the project: & Agentic AI Framework for Highway Safety \\
+ID No., Name and Discipline of the student: & F2024A3PS0382H, Shreya Kumari, EEE \\
+Name and Designation of the expert: & Dr. Pradeep Kumar, HOD of PED \\
+Name of the PS faculty member: & Nishant Bhargava \\
+Key words: & Agentic AI, Sensor Fusion, LiDAR, Radar, TTC, AEB \\
+Project area: & Intelligent Transportation Systems and Highway Safety \\
+Abstract: &
+\begin{minipage}[t]{8cm}
+This project presents an agentic artificial intelligence framework for highway safety and a working Gazebo Jetty validation environment. The simulator models camera, LiDAR, and radar-proxy inputs, a five-layer reasoning pipeline, Time-to-Collision based risk, autonomous braking commands, and passenger-facing explanations. It also accepts uploaded road video inside the Gazebo GUI, executes YOLO11n through ONNX Runtime, associates detections over time, estimates visual closing risk, and displays the result through all five layers. Cooperative Pause, Resume, and Stop controls and a file-backed preview bridge keep the interface responsive.
+\end{minipage} \\
+Signature of the student & Signature of the PS faculty member \\
+Date & Date \\
+\end{tabular}}
+
+\newpage
+\centerline{\bf \Large Acknowledgements}
+\vspace*{0.5cm}
+\par\noindent I would like to express my sincere gratitude to Dr. Pradeep Kumar, HOD of PED, and to the PS faculty member, Nishant Bhargava, for their guidance during this project. I also thank CRRI and BITS Pilani, Hyderabad Campus, for providing the academic setting for this work. Open research in intelligent transportation systems, sensor fusion, object detection, and autonomous emergency braking shaped the theoretical foundation of the proposed framework.
+\vfill
+\par\noindent {\bf Signature of the student}
+
+\newpage
+\chapter*{Executive Summary}
+\addcontentsline{toc}{chapter}{Executive Summary}
+\par\noindent This final-term report records the six-week development of an Agentic AI Framework for Highway Safety. The work began with literature study and a browser-based visualization of camera, LiDAR, radar, perception, TTC, and agentic alerts. It then progressed to a native Gazebo Jetty implementation containing a 3D highway, an ego vehicle, traffic vehicles, a pedestrian, weather effects, simulated sensors, scenario control, and a C++/Qt five-layer monitoring panel.
+
+\par\noindent Four repeatable Gazebo scenarios were completed: clear highway, fog, vehicle cut-in, and pedestrian crossing. The controller calculates relative motion, dynamic TTC, stopping distance, risk state, brake percentage, and longitudinal acceleration. The GUI shows how each frame moves through sensing, fusion, perception, risk assessment, and agent decision. It reports both the command intended for the vehicle and the explanation intended for the passenger.
+
+\par\noindent A second input path was added for real road video. The user selects a video in the Gazebo panel; YOLO11n is executed through ONNX Runtime, detections are associated over time, approximate range and closing speed are estimated, and the five-layer framework produces an advisory decision. The final version includes cooperative Pause, Resume, and Stop controls, asynchronous file-backed previews, and limited inference threads to prevent the Gazebo interface from hanging.
+
+\par\noindent Verification covered the generated-video protocol, playback controls, all four scenario-state sequences, Python logic, and compilation of the native Gazebo plugin. The project is complete as an educational and research demonstrator. Full SVEFusion training, calibrated real multi-sensor input, ROS 2 vehicle actuation, V2X transmission, and safety-certified validation remain future work.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter{Introduction}
+\par\noindent Modern highways require safety systems that can operate in uncertain and changing environments such as fog, rain, darkness, glare, dense traffic, sudden cut-ins, and pedestrian hazards. Traditional camera-only or single-model systems can fail when visibility is poor or when the system cannot explain why a warning is issued.
+
+\par\noindent The objective of this project is to design and demonstrate an agentic AI framework for highway safety. The framework uses multiple sensors and specialized reasoning stages to produce timely, explainable, and actionable safety alerts. The final implementation includes both a Gazebo scenario mode and a real-video analysis mode in one interface.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/simulation_third_person.png}
+\caption{Third-person live simulation showing ego vehicle, traffic, hazard vehicle, TTC state, and driver action.}
+\label{fig:thirdperson}
+\end{figure}
+
+\section{Problem Statement}
+\par\noindent Traditional highway safety systems suffer from three major limitations: single-sensor dependency, reactive response, and black-box decision-making. These issues reduce reliability and driver trust.
+
+\begin{table}[H]
+\centering
+\caption{Limitations of traditional highway safety systems}
+\label{tab:limitations}
+\begin{tabular}{|p{3.2cm}|p{5.0cm}|p{4.5cm}|}
+\hline
+\textbf{Limitation} & \textbf{Description} & \textbf{Consequence} \\
+\hline
+Single-sensor dependency & Camera-only systems fail in fog, rain, darkness, or glare. & Reduced perception reliability. \\
+\hline
+Reactive response & Hazards are detected only when they are already critical. & Less time for preventive action. \\
+\hline
+Black-box decisions & Alerts are generated without clear reasoning. & Driver distrust and poor explainability. \\
+\hline
+\end{tabular}
+\end{table}
+
+\chapter{Development Journey: From Visual Simulation to Gazebo}
+\section{Starting Point: Converting Theory into a Visible System}
+\par\noindent The project did not begin directly in Gazebo. It began by translating the proposed five-layer theory into a visual simulation that could answer three basic questions: what does each layer receive, what processing occurs inside it, and what decision reaches the vehicle and passenger? A lightweight browser prototype was selected for this first stage because its appearance and logic could be changed quickly while the framework was still being refined.
+
+\par\noindent The initial work sequence was therefore:
+
+\begin{equation}
+\begin{aligned}
+\text{Literature Study} &\rightarrow \text{Five-Layer Model}
+\rightarrow \text{Browser Simulation}\\
+&\rightarrow \text{Gazebo Validation}
+\rightarrow \text{Real-Video Extension}
+\end{aligned}
+\end{equation}
+
+\section{Stage 1: Browser-Based Live Simulation}
+\par\noindent The first working product was made in the project root using \texttt{index.html}, \texttt{styles.css}, and \texttt{script.js}. The HTML file defines the scenario selector, telemetry, five-layer side panel, view controls, and two canvas surfaces. CSS creates the road-oriented dashboard layout and responsive styling. JavaScript contains the simulation state, scenario motion, TTC calculation, drawing functions, layer animation, and the browser frame loop.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Construction of the first visual simulation}
+\label{tab:browserbuild}
+\begin{tabular}{|p{2.6cm}|p{3.2cm}|p{6.6cm}|}
+\hline
+\textbf{Part} & \textbf{Where it was made} & \textbf{How it works} \\
+\hline
+Interface structure & \path{index.html} & Defines Clear, Fog, Cut-in, and Pedestrian selectors; Real, Sensor, and Explain views; telemetry; and the Layer 1--5 viewer. \\
+\hline
+Visual design & \path{styles.css} & Arranges the third-person roadway, compact controls, risk colors, layer panels, and responsive desktop/mobile layout. \\
+\hline
+Main road scene & \path{script.js} and \texttt{simCanvas} & Draws sky, road perspective, ego vehicle, moving traffic, hazards, weather, sensor overlays, state machine, and dashboard every animation frame. \\
+\hline
+Layer viewer & \path{script.js} and \texttt{layerCanvas} & Draws a separate frame for raw sensing, fusion, perception, risk, or agent decisions while keeping it synchronized with the road scenario. \\
+\hline
+Decision logic & \path{script.js} & Updates distance, relative speed, TTC, risk state, braking, alert text, and the active processing component. \\
+\hline
+\end{tabular}
+\end{table}
+
+\par\noindent The browser simulation was deliberately explanatory rather than physically exact. It validated the information architecture, scenario controls, visual hierarchy, risk terminology, and passenger-message format. It also revealed that a convincing final demonstration needed a real 3D world, repeatable physics, proper sensor topics, and a controller separated from the visualization.
+
+\section{Why the Project Moved to Gazebo}
+\par\noindent Gazebo was selected as the second development stage because it provides a physics-based world, SDF model descriptions, configurable camera and range sensors, model poses, update callbacks, and a transport system. This allowed the project to move from a canvas illustration to an executable simulation in which vehicles and hazards have positions, velocities, and time-dependent behavior. Gazebo also made it possible to test the same TTC and decision policy repeatedly under controlled conditions before using real hardware.
+
+\section{Stage 2: Building the Gazebo Simulation}
+\par\noindent Gazebo Jetty was installed in Ubuntu 24.04 through WSL2. The first native panel build failed because the Linux environment did not contain a C++ compiler; installing and configuring the GNU build tools resolved this. The simulator was then divided into four implementation boundaries instead of placing all behavior in one file.
+
+\begin{table}[H]
+\centering
+\small
+\caption{How the Gazebo product was constructed}
+\label{tab:gazebobuild}
+\begin{tabular}{|p{2.5cm}|p{4.3cm}|p{5.8cm}|}
+\hline
+\textbf{Boundary} & \textbf{Principal file} & \textbf{Implemented responsibility} \\
+\hline
+3D environment & \path{gazebo_sim/worlds/highway_safety.sdf} & Three-lane road, ego vehicle, traffic, cut-in vehicle, pedestrian, fog elements, lighting, camera, GPU LiDAR, radar proxy, and GUI configuration. \\
+\hline
+Scenario and safety logic & \path{gazebo_sim/plugins/highway_controller.py} & Advances Clear, Fog, Cut-in, and Pedestrian scenarios; reads model geometry; computes TTC, stopping distance, hysteresis, braking, and agent output; publishes status. \\
+\hline
+Native data bridge & \path{gazebo_sim/gui/HighwayLayerPanel.cc} & Subscribes to Gazebo topics, converts JSON telemetry into Qt properties, controls scenario selection, launches video analysis, and sends playback commands. \\
+\hline
+Operator display & \path{gazebo_sim/gui/HighwayLayerPanel.qml} & Places the five live layer frames beside the 3D scene and displays sensor state, tracked object, TTC, command, passenger message, progress, Pause, Resume, and Stop. \\
+\hline
+\end{tabular}
+\end{table}
+
+\par\noindent The world publishes a real Gazebo camera topic and LiDAR topic. Because Gazebo Jetty does not supply a native automotive 4D-Doppler radar, a sparse long-range GPU range sensor is explicitly used as a radar proxy. The controller uses known Gazebo model poses as validation ground truth; this tests the scenario, TTC, braking, and explanation logic without pretending that a complete trained fusion network is already deployed.
+
+\section{Stage 3: Adding Real-Video Operation}
+\par\noindent After the controlled Gazebo scenarios were stable, an uploaded-video path was added in \path{gazebo_sim/scripts/video_ai_analyzer.py}. The user selects a road video from the Gazebo panel. OpenCV reads each frame, YOLO11n ONNX detects supported road users, non-maximum suppression removes duplicate boxes, and temporal association selects a primary track. Its apparent size and change in range provide an approximate camera-only distance and closing-speed estimate. Layer 4 applies the TTC policy, and Layer 5 generates both a vehicle command and a passenger explanation.
+
+\par\noindent The first video bridge placed encoded images inside large JSON messages and could make the GUI appear frozen. The final bridge writes a rotating set of temporary JPEG previews atomically and keeps JSON limited to telemetry. Pause, Resume, and Stop are cooperative commands sent to the analyzer, while inference is limited to two CPU threads and approximately four analyzed frames per second. This preserves Gazebo rendering time and makes the controls responsive.
+
+\section{Final Integrated Development Flow}
+\begin{enumerate}
+\item Define the highway-safety problem and five theoretical layers from the literature.
+\item Build the browser simulation to make the layers, scenarios, TTC states, and passenger output visible.
+\item Transfer the design into an SDF Gazebo world with simulated geometry, sensors, weather, and hazards.
+\item Implement the Python safety controller and publish structured five-layer telemetry.
+\item Build the C++/QML panel to show each layer operating beside the 3D world.
+\item Add uploaded-video perception and pass its decisions through the same interface.
+\item Profile and revise playback, GUI communication, and CPU use to remove hanging behavior.
+\item Test scenario logic, video controls, native compilation, documentation, and report output.
+\end{enumerate}
+
+\chapter{Theory and Literature Review}
+\par\noindent The proposed system is inspired by recent work in multi-sensor perception, 4D radar object detection, TTC-based emergency braking, and multi-agent road-situation interpretation. These articles guided the design of the five-layer framework and the visual simulation.
+
+\section{Multi-Sensor Perception and Datasets}
+\par\noindent Multi-sensor perception is widely used in intelligent transportation and autonomous driving systems because different sensors have complementary strengths. Cameras provide semantic visual information, LiDAR provides precise 3D geometry, and radar provides robust range and velocity information in adverse weather. The View-of-Delft dataset inspired the use of camera, LiDAR, and radar as complementary perception inputs for 3D object detection \cite{vod2023}.
+
+\par\noindent The system also draws inspiration from recent work on robust 3D object detection from LiDAR-radar point clouds. Deng et al. proposed cross-modal feature augmentation to bridge the gap between LiDAR and 4D radar features and improve robustness on the View-of-Delft dataset \cite{crossmodal2023}. This supports the design decision to avoid a camera-only architecture.
+
+\section{4D Radar and Voxel-Based Fusion}
+\par\noindent Radar is sparse but highly useful in adverse weather because it directly provides Doppler velocity. SMURF demonstrated that spatial multi-representation fusion can improve 3D object detection using 4D imaging radar by addressing sparsity and noise \cite{smurf2023}. The SVEFusion article motivated the salient voxel enhancement block used in this project, where LiDAR and radar evidence are aligned in voxel space and high-confidence regions receive stronger weights \cite{svefusion2025}.
+
+\section{TTC-Based Emergency Braking}
+\par\noindent Time-to-Collision is a common safety metric in advanced driver assistance systems. TTC-based thresholds can classify risk states and initiate warnings or automatic emergency braking. Hierarchical AEB control research inspired the separation of supervisory risk logic from the lower-level braking command \cite{ttc2025}.
+
+\section{Agentic AI and C-ITS Output}
+\par\noindent Agentic AI extends the risk-assessment idea by separating the reasoning process into specialized agents, improving explainability and maintainability. The multi-agent AI framework for road-situation detection and C-ITS message generation inspired the five-agent design used here: Vision Agent, Distance Agent, Weather Agent, LLM Agent, and TTS/V2X Agent \cite{agentic2025}. The final system therefore explains why an alert is generated instead of only displaying a warning state.
+
+\section{Summary of Inspiration}
+\par\noindent In summary, the proposed framework is inspired by four research directions: multi-modal datasets for 3D object detection, LiDAR-radar fusion, TTC-based AEB, and multi-agent explainable road-situation reasoning. These ideas are combined into one educational highway-safety simulation.
+
+\chapter{Theoretical Framework and Methodology}
+\section{System Model and Design Assumptions}
+\par\noindent Let the road environment at time \(t\) contain the ego vehicle and a set of road users \(\mathcal{O}_t\). The safety system observes this environment through available sensors, estimates a tracked state for the most relevant road user, evaluates collision risk, and selects an action. The prototype operates as a discrete-time closed loop:
+
+\begin{equation}
+E_t \xrightarrow{\text{sense}} S_t \xrightarrow{\text{estimate}} \hat{X}_t
+\xrightarrow{\text{risk}} q_t \xrightarrow{\text{policy}} u_t,
+\qquad E_{t+1}=f(E_t,u_t)
+\end{equation}
+
+\par\noindent Here, \(E_t\) is the simulated environment, \(S_t\) is the sensor observation set, \(\hat{X}_t\) is the estimated scene state, \(q_t\) is the discrete risk state, and \(u_t\) is the selected vehicle command. In Gazebo mode, geometry is known and is used as ground truth to validate the control chain. In real-video mode, only camera evidence is available, so depth and velocity are approximate and the output is advisory.
+
+\section{Complete Framework}
+\par\noindent The proposed framework is a five-layer pipeline:
+
+\begin{equation}
+\text{Raw Sensor Data} \rightarrow \text{Fusion} \rightarrow \text{Perception} \rightarrow \text{Risk Assessment} \rightarrow \text{Agentic Output}
+\end{equation}
+
+\par\noindent The complete system can be expressed as a function composition:
+
+\begin{equation}
+\text{Alert} =
+\text{Agentic} \circ \text{Risk} \circ \text{Perception} \circ \text{Fusion} \circ \text{Sensors}(\text{Environment})
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/simulation_layer_pipeline.png}
+\caption{Layer-by-layer architecture of the proposed agentic AI highway safety framework.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Layer 1: Multi-Sensor Input Acquisition}
+\par\noindent Layer 1 captures real-world highway data using camera, LiDAR, and 4D radar. No single sensor is reliable in all conditions; therefore, the system uses sensor complementarity.
+
+\begin{table}[H]
+\centering
+\caption{Sensor characteristics}
+\label{tab:sensors}
+\begin{tabular}{|p{2.2cm}|p{3.4cm}|p{3.5cm}|p{3.3cm}|}
+\hline
+\textbf{Sensor} & \textbf{Principle} & \textbf{Measures} & \textbf{Failure Mode} \\
+\hline
+Camera & Visible light & Color, texture, shape & Darkness, fog, glare \\
+\hline
+LiDAR & Time-of-flight laser pulses & Accurate 3D geometry & Heavy rain or snow \\
+\hline
+4D Radar & Doppler radio waves & Range, velocity, angle & Sparse, low-resolution data \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{equation}
+S_t = \{C_t, L_t, R_t\}
+\end{equation}
+
+\par\noindent Because each sensor has its own coordinate frame, a calibrated full system must transform every measurement into the vehicle frame before fusion. In homogeneous coordinates:
+
+\begin{equation}
+\widetilde{p}^{\,v}_{i}=T^{v}_{s}\widetilde{p}^{\,s}_{i},
+\qquad
+T^{v}_{s}=\begin{bmatrix}R^{v}_{s} & t^{v}_{s}\\0 & 1\end{bmatrix}
+\end{equation}
+
+\par\noindent \(R^{v}_{s}\) and \(t^{v}_{s}\) represent the rotation and translation from sensor frame \(s\) to the vehicle frame. The current Gazebo world fixes all sensor poses in SDF, so the simulator supplies this geometric relationship. Future real-sensor operation requires measured intrinsic and extrinsic calibration.
+
+\par\noindent In the simulation, Layer 1 is represented as a real-life camera frame with LiDAR points and radar arcs, as shown in Fig. \ref{fig:sensorview}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/simulation_sensor_view.png}
+\caption{Layer 1 and sensor-view simulation image showing camera feed, LiDAR points, radar arcs, and object detection box.}
+\label{fig:sensorview}
+\end{figure}
+
+\section{Layer 2: Sensor Fusion and Temporal Association}
+\par\noindent Sensor fusion combines complementary observations into one tracked scene state. SVEFusion motivates the proposed full-scale architecture: voxels supported by both LiDAR geometry and radar Doppler receive greater weight. The current Gazebo prototype does not claim to execute the complete trained SVEFusion network. In Gazebo scenario mode it synchronizes camera, LiDAR, radar-proxy, and model-state evidence; in uploaded-video mode it associates successive YOLO detections into a camera-only temporal track.
+
+\begin{equation}
+F_{\text{fused}} = \text{VFE}(P_{\text{lidar}}) \oplus \text{RFE}(R_{\text{radar}})
+\end{equation}
+
+\begin{equation}
+w_{ijk} = \sigma(\alpha v^{\text{lidar}}_{ijk} + \beta v^{\text{radar}}_{ijk})
+\end{equation}
+
+\par\noindent For an explainable implementation, a normalized fusion-confidence value can be written as:
+
+\begin{equation}
+c_{\text{fusion}}=
+\frac{\sum_{s\in\mathcal{A}_t}w_s c_s}{\sum_{s\in\mathcal{A}_t}w_s},
+\qquad \sum_s w_s>0
+\end{equation}
+
+\par\noindent Here, \(\mathcal{A}_t\) is the set of currently available sensors and \(c_s\) is each observation confidence. In the controlled Gazebo demonstration, confidence is a transparent scenario-dependent proxy that falls when fog degrades the camera and rises when range evidence supports the track. In video mode, Layer 2 is temporal rather than multi-sensor: detections in successive frames are associated by class, location, overlap, and continuity. This distinction prevents a camera video from being incorrectly labelled as LiDAR-radar fusion.
+
+\section{Layer 3: Perception and Object Detection}
+\par\noindent The perception layer converts fused features into semantic understanding. It identifies objects, classifies them, tracks them, and predicts their future motion.
+
+\begin{equation}
+O_i = \{b_i, c_i, p_i, v_i\}
+\end{equation}
+
+\par\noindent Here, \(b_i\) is the bounding box, \(c_i\) is the class label, \(p_i\) is the confidence score, and \(v_i\) is the velocity vector.
+
+\par\noindent In uploaded-video mode, YOLO11n produces the bounding box and class probability. After non-maximum suppression, the primary road user is chosen from detections that overlap the ego path. A monocular range approximation is obtained from the pinhole-camera relation:
+
+\begin{equation}
+\hat{Z}_{t}=\frac{f_x W_c}{w_t}
+\end{equation}
+
+\par\noindent Here, \(f_x\) is an assumed focal length in pixels, \(W_c\) is the representative real width of the detected class, and \(w_t\) is its image width. This estimate is suitable for demonstrating temporal risk, but it is not a replacement for calibrated stereo, LiDAR, radar, or learned depth.
+
+\par\noindent Closing speed is estimated from the change in range and smoothed to reduce frame-to-frame fluctuation:
+
+\begin{align}
+v_{\text{close},t} &= \max\left(0,\frac{\hat{Z}_{t-1}-\hat{Z}_{t}}{\Delta t}\right),\\
+\bar{v}_{\text{close},t} &= 0.68\bar{v}_{\text{close},t-1}+0.32v_{\text{close},t}.
+\end{align}
+
+\section{Layer 4: TTC-Based Risk Assessment}
+\par\noindent The Time-to-Collision metric is used to estimate the urgency of a hazard:
+
+\begin{equation}
+\text{TTC} = \frac{d}{v_{\text{rel}}}
+\end{equation}
+
+\par\noindent The implementation treats TTC as infinite when the object is outside the ego path or when closing speed is non-positive. This avoids issuing a collision warning for an object that is moving away. For a closing object, lower TTC means greater urgency.
+
+\par\noindent Dynamic TTC includes road adhesion and braking capability:
+
+\begin{equation}
+\text{TTC}_{\text{dynamic}} =
+\text{TTC} \times \mu_{\text{road}} \times \gamma_{\text{brake}}
+\end{equation}
+
+\par\noindent The estimated stopping distance is:
+
+\begin{equation}
+d_{\text{stop}} = \frac{v^2}{2a_{\text{eff}}}, \qquad
+a_{\text{eff}} = a_{\max}\mu_{\text{road}}\gamma_{\text{brake}}
+\end{equation}
+
+\par\noindent A practical safe-gap comparison may also include driver or controller reaction time \(t_r\):
+
+\begin{equation}
+d_{\text{safe}}=v t_r+d_{\text{stop}}+d_{\text{margin}}
+\end{equation}
+
+\begin{table}[H]
+\centering
+\caption{TTC risk state machine}
+\label{tab:ttc}
+\begin{tabular}{|p{2.5cm}|p{2.5cm}|p{3.5cm}|p{3.8cm}|}
+\hline
+\textbf{State} & \textbf{TTC Range} & \textbf{Driver Action} & \textbf{System Action} \\
+\hline
+SAFE & \(> 6.0\,s\) & Normal driving & No alert \\
+\hline
+WARNING & \(4.0-6.0\,s\) & Increase following gap & Visual caution \\
+\hline
+PREPARE & \(2.5-4.0\,s\) & Brake now & Brake pre-charge and urgent alert \\
+\hline
+AEB & \(\leq 2.5\,s\) & Emergency situation & Automatic emergency braking \\
+\hline
+\end{tabular}
+\end{table}
+
+\par\noindent Direct thresholds can oscillate when TTC lies near a boundary. The Gazebo controller therefore applies hysteresis. A rising risk enters the threshold state immediately, but recovery requires a larger exit threshold: AEB releases above \(3.2\,s\), PREPARE releases above \(4.5\,s\), and WARNING releases above \(6.5\,s\). The corresponding demonstration brake commands are \(100\%\), \(45\%\), \(15\%\), and \(0\%\) for AEB, PREPARE, WARNING, and SAFE respectively.
+
+\section{Layer 5: Agentic Output Generation}
+\par\noindent The agentic output layer converts risk assessment into explainable driver alerts. The five agents are Vision Agent, Distance Agent, Weather Agent, LLM Agent, and TTS Agent.
+
+\par\noindent The present prototype implements these as transparent functional agents and structured message fields rather than claiming that every stage is a separately trained large model. The Vision Agent reports the detected road user, the Distance Agent reports range and closing motion, the Weather Agent supplies road factors, the reasoning agent selects the policy state and explanation, and the output agent separates machine actuation from human communication. This separation is important because a braking controller requires a short deterministic command, whereas a passenger needs a concise reason and recommended action.
+
+\begin{lstlisting}
+{
+  "alert": "PREPARE: vehicle ahead at 42 meters.",
+  "risk_level": "PREPARE",
+  "environmental_summary": "Low visibility, wet road surface",
+  "risk_analysis": "Dynamic TTC is 2.4 seconds with 84% fusion confidence.",
+  "recommended_action": "Cover the brake. Prepare to stop.",
+  "system_action": "BRAKE_PRECHARGE"
+}
+\end{lstlisting}
+
+\chapter{Software Implementation}
+\section{Implementation Stack}
+\par\noindent The final prototype is implemented as a native Gazebo Jetty simulation running in Ubuntu 24.04 through WSL2 \cite{gazebojetty}. The highway world is described using SDF, scenario and risk logic are implemented in Python, and the five-layer operator panel is a C++ Gazebo GUI plugin with a Qt Quick interface.
+
+\begin{table}[H]
+\centering
+\caption{Implemented software components}
+\label{tab:software}
+\begin{tabular}{|p{3.1cm}|p{4.2cm}|p{5.1cm}|}
+\hline
+\textbf{Component} & \textbf{Technology} & \textbf{Role} \\
+\hline
+3D simulation & Gazebo Jetty / SDF & Highway, ego vehicle, traffic, pedestrian, weather, sensors, and physics \\
+\hline
+Scenario controller & Python Gazebo system & Clear, fog, cut-in, pedestrian, TTC, hysteresis, AEB, and agent messages \\
+\hline
+Operator panel & C++, Qt 6, QML & Live five-layer frames, scenario selector, telemetry, vehicle command, and passenger message \\
+\hline
+Video perception & YOLO11n ONNX, ONNX Runtime, OpenCV & Camera-frame object detection, temporal association, visual range, and annotated preview \\
+\hline
+Inter-process protocol & JSON lines and temporary JPEG rotation & Transfers compact telemetry and atomic video frames without blocking the GUI \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Two Validation Modes}
+\par\noindent The same five-layer interface supports two modes, but their available evidence is intentionally distinguished.
+
+\begin{table}[H]
+\centering
+\caption{Gazebo scenario mode and uploaded-video mode}
+\label{tab:modes}
+\begin{tabular}{|p{2.8cm}|p{4.9cm}|p{4.9cm}|}
+\hline
+\textbf{Property} & \textbf{Gazebo scenario mode} & \textbf{Uploaded-video mode} \\
+\hline
+Input & Simulated camera, LiDAR, radar proxy, and model state & A selected MP4, AVI, MOV, MKV, or M4V camera video \\
+\hline
+Layer 2 & Synchronized multi-sensor scene state & YOLO detections with temporal association \\
+\hline
+Distance source & Known simulated geometry for validation & Monocular size-based visual estimate \\
+\hline
+Output & Vehicle dynamics, AEB lights, dashboard and passenger message & Advisory vehicle command and passenger message; no physical actuation \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Gazebo Video Bridge and Playback Control}
+\par\noindent Selecting \texttt{VIDEO FILE} starts a separate analyzer process. Each processed image is annotated with class, confidence, estimated range, TTC state, and command. The preview is written atomically to a rotating set of JPEG files in the Linux temporary directory. The Gazebo panel loads these files asynchronously inside the Layer 1 camera viewport and shows a \texttt{GAZEBO VIDEO BRIDGE} status HUD. Telemetry remains compact JSON rather than carrying a Base64 image, which substantially reduces GUI-thread parsing and allocation.
+
+\par\noindent Pause, Resume, and Stop are cooperative commands sent through the analyzer standard-input channel. Pause holds processing between frames without suspending the operating-system process. Stop updates the interface immediately, requests a clean analyzer exit, and uses delayed terminate/kill fallbacks only when required. ONNX Runtime is restricted to two inference threads and the preview analysis rate is four frames per second so the 3D renderer remains responsive.
+
+\section{Five-Layer Live Display}
+\begin{enumerate}
+\item \textbf{Layer 1 -- Sense:} shows the Gazebo RGB camera or uploaded annotated frame.
+\item \textbf{Layer 2 -- Fuse:} shows sensor association or temporal track confidence.
+\item \textbf{Layer 3 -- Detect:} shows object class, confidence, range, and lane placement.
+\item \textbf{Layer 4 -- Risk:} maps dynamic TTC onto SAFE, WARNING, PREPARE, and AEB regions.
+\item \textbf{Layer 5 -- Decide:} separates the vehicle command from the passenger-facing explanation.
+\end{enumerate}
+
+\par\noindent A moving packet trace at the top of the panel illustrates the data path \texttt{SENSE -> FUSE -> DETECT -> RISK -> DECIDE}. When video analysis is paused, both frame processing and the trace stop on the current decision.
+
+\par\noindent \textbf{Runtime note:} YOLO11n detects objects in uploaded videos \cite{yolo11}, and ONNX Runtime executes the deployed model \cite{onnxruntime}. PyTorch is not required at runtime; it is reserved for future highway-specific training before ONNX export.
+
+\chapter{Product Description and Operation}
+\section{Product Overview}
+\par\noindent The completed product is an interactive research demonstrator named the \textit{Agentic AI Highway Safety Simulator}. It is not only a traffic animation. It is a dual-mode safety workstation in which an evaluator can select a controlled 3D hazard or upload real road footage, observe a frame moving through five processing layers, and compare the machine command with the explanation shown to a passenger.
+
+\par\noindent The product is intended for students, highway-safety researchers, intelligent transportation system developers, and project evaluators. Its main value is visibility: intermediate sensor, fusion, perception, and risk information is displayed rather than hiding the decision inside one black box. This makes the framework suitable for teaching, design review, controlled experiments, and preparation for later ROS 2 or hardware integration.
+
+\begin{center}
+\fbox{\begin{minipage}{0.92\textwidth}
+\textbf{Public Gazebo simulation link}\\[0.15cm]
+The Gazebo source code, SDF highway world, five-layer GUI panel, scenario controller, video analyzer, installation steps, and launch commands are available at:
+\begin{center}
+\href{https://github.com/Artic853/Artic853/tree/main/intelligent-highway-ai/gazebo_sim}
+{\texttt{github.com/Artic853/Artic853/tree/main/}\\
+\texttt{intelligent-highway-ai/gazebo\_sim}}
+\end{center}
+Visitors can clone the repository and follow the included \texttt{gazebo\_sim/README.md} to reproduce the simulation on Ubuntu 24.04 or Windows through WSL2.
+\end{minipage}}
+\end{center}
+
+\section{How External Viewers Can Reproduce It}
+\begin{enumerate}
+\item Open the public project link and clone the repository or download its source archive.
+\item Enter the \path{intelligent-highway-ai/gazebo_sim} directory in Ubuntu 24.04 or WSL2.
+\item Run \path{scripts/install_gazebo_ubuntu.sh} once to install Gazebo Jetty and the required build tools.
+\item Start the product with \path{scripts/run_gazebo.sh}, or use \path{scripts/run_gazebo_wsl.ps1} from Windows PowerShell.
+\item Select Clear, Fog, Cut-in, or Pedestrian in the side panel. After installing the video dependencies, select \texttt{VIDEO FILE} to run the five-layer analysis on road footage.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Product capabilities}
+\label{tab:productcapabilities}
+\begin{tabular}{|p{3.1cm}|p{4.1cm}|p{5.4cm}|}
+\hline
+\textbf{Capability} & \textbf{User input} & \textbf{Visible product output} \\
+\hline
+Controlled scenario testing & Clear, Fog, Cut-in, Pedestrian, or Auto & Moving 3D traffic, sensor condition, primary hazard, TTC progression, brake response, and explanation. \\
+\hline
+Real-video analysis & MP4, AVI, MOV, MKV, or M4V road footage & Annotated YOLO frame, temporal track, approximate range, visual TTC, advisory command, and passenger message. \\
+\hline
+Layer inspection & Layer 1--5 frame selection and live progress & Raw input, association, detection, risk gate, and decision shown separately. \\
+\hline
+Playback control & Pause, Resume, and Stop & Analyzer and packet trace pause on the current frame, continue, or return cleanly to simulation mode. \\
+\hline
+Explainable output & Current hazard and environment & Separate vehicle command, reason, recommended driver action, and passenger-facing warning. \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{How a Frame Moves Through the Product}
+\par\noindent Every update is represented by a structured five-layer message. In Gazebo mode, the controller publishes the current sensor status, fused confidence, tracked object, risk measurements, and decision approximately four times per second. In video mode, the analyzer emits the same conceptual structure for each analyzed frame. The native panel reads these fields and activates the corresponding visual cards.
+
+\begin{enumerate}
+\item \textbf{Acquire:} obtain the Gazebo camera/range state or decode the next uploaded video frame.
+\item \textbf{Associate:} synchronize simulated evidence or connect the current video detection to its previous temporal track.
+\item \textbf{Understand:} classify the road user, determine ego-lane relevance, and estimate distance and relative motion.
+\item \textbf{Evaluate:} calculate TTC, environmental correction, stopping distance, threshold state, and hysteresis.
+\item \textbf{Decide:} issue a safe, warning, brake pre-charge, or AEB action and form a passenger explanation.
+\item \textbf{Display and repeat:} update the 3D world, Layer 1--5 frames, telemetry, state color, command, and message for the next update.
+\end{enumerate}
+
+\section{Where and How Each Product Component Was Made}
+\begin{table}[H]
+\centering
+\small
+\caption{Browser and Gazebo construction map}
+\label{tab:componentmapone}
+\begin{tabular}{|p{4.3cm}|p{3.0cm}|p{5.4cm}|}
+\hline
+\textbf{File or module} & \textbf{Technology} & \textbf{Purpose and construction method} \\
+\hline
+\path{index.html} & HTML5 & Semantic controls, canvases, scenario tabs, telemetry blocks, and five-layer framework structure. \\
+\hline
+\path{styles.css} & CSS3 & Bright dashboard styling, road viewport layout, risk-state colors, stable control dimensions, and responsive behavior. \\
+\hline
+\path{script.js} & JavaScript Canvas API & Animation state, scenario equations, perspective road renderer, sensor overlays, layer frames, TTC logic, and browser interactions. \\
+\hline
+\path{gazebo_sim/worlds/highway_safety.sdf} & SDF / Gazebo & Physical world assembled from models, links, visuals, sensors, lights, and GUI plugin configuration. \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Controller, interface, video, and verification map}
+\label{tab:componentmaptwo}
+\begin{tabular}{|p{4.3cm}|p{3.0cm}|p{5.4cm}|}
+\hline
+\textbf{File or module} & \textbf{Technology} & \textbf{Purpose and construction method} \\
+\hline
+\path{gazebo_sim/plugins/highway_controller.py} & Python Gazebo system & Model-state update callback, scenario trajectories, hazard selection, dynamic TTC, hysteresis, brake command, and JSON topic publication. \\
+\hline
+\path{gazebo_sim/gui/HighwayLayerPanel.cc} & C++, Qt 6, Gazebo Transport & Native bridge between transport topics, Qt properties, QML controls, file selector, and analyzer process. \\
+\hline
+\path{gazebo_sim/gui/HighwayLayerPanel.qml} & Qt Quick / QML & Side-panel layout, five layer frames, progress trace, scenario controls, telemetry, decision output, and video controls. \\
+\hline
+\path{gazebo_sim/scripts/video_ai_analyzer.py} & Python, OpenCV, ONNX Runtime & Frame decoding, YOLO11n inference, NMS, temporal association, monocular range, TTC, annotation, and compact JSON output. \\
+\hline
+\path{gazebo_sim/scripts/run_gazebo.sh} and \path{run_gazebo_wsl.ps1} & Bash and PowerShell & Dependency checks, native panel build, WSL path conversion, environment setup, and simulation launch. \\
+\hline
+\path{gazebo_sim/tests/} & Python tests & Checks TTC/controller logic, video protocol, generated previews, and cooperative Pause, Resume, and Stop behavior. \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Scenario Operation}
+\par\noindent The Clear scenario verifies normal following and a SAFE output. Fog reduces camera quality and tests whether complementary range evidence maintains the track. Cut-in moves a vehicle from the neighboring lane into the ego path and exercises rapid TTC reduction, PREPARE, and AEB. Pedestrian moves a person through the road corridor and checks vulnerable-road-user priority. Auto mode cycles all four cases every twelve seconds for a continuous demonstration.
+
+\par\noindent In each scenario the panel shows the scenario phase and progress, active sensors, fusion confidence, detected class, range, closing speed, raw and dynamic TTC, stopping distance, longitudinal acceleration, brake percentage, vehicle command, and passenger message. The roadside state beacon and ego brake lamps provide matching cues in the 3D scene.
+
+\section{Real-Video Operation}
+\par\noindent Selecting \texttt{VIDEO FILE} opens a file chooser in the Gazebo panel. Once a file is selected, the analyzer loads the ONNX model, decodes frames, and publishes a startup state followed by frame telemetry. The Layer 1 viewport displays the annotated preview with a \texttt{GAZEBO VIDEO BRIDGE} label. Layer 2 identifies temporal association, Layer 3 reports the primary road user, Layer 4 shows visual TTC, and Layer 5 presents the advisory decision.
+
+\par\noindent Uploaded video is camera-only. Consequently, the interface marks LiDAR and radar as unavailable, and the software does not claim genuine multi-sensor fusion in this mode. Pause stops progression between analyzed frames, Resume continues from the held position, and Stop requests a clean analyzer shutdown before the interface returns to the live Gazebo feed.
+
+\section{Data and Decision Outputs}
+\par\noindent The scenario controller publishes the complete structured status on \path{/highway/agent_alert}, the simplified passenger text on \path{/highway/passenger_display}, and accepts scenario requests on \path{/highway/scenario}. Sensor topics include \path{/highway/camera}, \path{/highway/lidar}, and \path{/highway/radar_proxy}. The product therefore preserves three separate interfaces: raw evidence for perception work, structured telemetry for engineering inspection, and concise output for the passenger.
+
+\section{Product Scope and Safety Boundary}
+\par\noindent The product demonstrates architecture and behavior; it is not a certified autonomous-driving system. Gazebo model poses are used as validation ground truth, the radar is a range proxy rather than calibrated 4D radar, and real-video depth is an approximation. The AEB percentages command the simulated response only. Real deployment requires calibrated sensors, trained and validated fusion, redundant hardware, vehicle networks, cybersecurity, functional-safety analysis, and extensive closed-course testing.
+
+\chapter{Project Progress and Deliverables}
+\section{Development Progression}
+\par\noindent The project was developed incrementally so that the theoretical framework could be checked visually before being transferred to a physics-based simulator. Table \ref{tab:evolution} summarizes the major iterations.
+
+\begin{table}[H]
+\centering
+\caption{Evolution of the project during the term}
+\label{tab:evolution}
+\begin{tabular}{|p{2.5cm}|p{4.5cm}|p{6.0cm}|}
+\hline
+\textbf{Iteration} & \textbf{Main objective} & \textbf{Result} \\
+\hline
+Theory model & Define the safety problem and five-layer architecture & Sensor, fusion, perception, TTC risk, and explainable decision layers were specified from the reviewed literature \\
+\hline
+Browser prototype & Make the framework understandable in motion & Third-person highway view, sensor overlays, scenario controls, and architecture monitor were implemented \\
+\hline
+Gazebo prototype & Add a 3D world, sensors, repeatable hazards, and vehicle response & SDF highway world and Python controller were created for clear, fog, cut-in, and pedestrian scenarios \\
+\hline
+Native framework panel & Show each layer operating beside the 3D scene & C++/Qt plugin displayed live Layer 1--5 frames, telemetry, commands, and passenger messages \\
+\hline
+Real-video bridge & Apply the same decision chain to uploaded road footage & YOLO11n ONNX detection, temporal association, visual TTC, and annotated preview were integrated in Gazebo \\
+\hline
+Stability revision & Remove playback freezes and complete the final deliverable & Cooperative controls, atomic preview files, CPU limits, tests, documentation, and final report were completed \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Six-Week Work Record}
+\begin{table}[H]
+\centering
+\caption{Week-by-week project progress}
+\label{tab:weeklyprogress}
+\begin{tabular}{|p{1.2cm}|p{4.2cm}|p{7.6cm}|}
+\hline
+\textbf{Week} & \textbf{Focus} & \textbf{Work completed} \\
+\hline
+1 & Problem definition and literature review & Studied camera/LiDAR/radar complementarity, View-of-Delft, SVEFusion, TTC-based AEB, and agentic C-ITS reasoning; defined the five-layer architecture \\
+\hline
+2 & Visual concept prototype & Built the browser simulation with third-person traffic, sensor view, explain view, TTC states, and a side architecture monitor \\
+\hline
+3 & Gazebo environment & Installed Gazebo Jetty in Ubuntu/WSL2, resolved the missing C++ compiler, and created the SDF highway, ego vehicle, traffic, pedestrian, and sensors \\
+\hline
+4 & Controller and live panel & Implemented scenario motion, dynamic TTC, hysteresis, AEB, passenger output, Gazebo topics, and the native five-layer C++/QML panel \\
+\hline
+5 & Real-video analysis & Added video selection, YOLO11n ONNX inference, temporal tracking, lane relation, approximate range, TTC policy, and annotated Layer 1 preview \\
+\hline
+6 & Reliability, testing, and reporting & Replaced the blocking Base64/SIGSTOP design, added Pause/Resume/Stop, limited CPU inference, ran integration tests, corrected references, and compiled the final A4 report \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Milestone Status}
+\begin{table}[H]
+\centering
+\caption{Final milestone status}
+\label{tab:milestones}
+\begin{tabular}{|p{5.2cm}|p{3.0cm}|p{4.6cm}|}
+\hline
+\textbf{Milestone} & \textbf{Status} & \textbf{Evidence} \\
+\hline
+Five-layer theoretical framework & Completed & Methodology, equations, and literature review \\
+\hline
+Interactive highway visualization & Completed & Browser prototype and simulation figures \\
+\hline
+Gazebo highway and scenario controller & Completed & Four selectable scenarios and live vehicle motion \\
+\hline
+Layer 1--5 native Gazebo panel & Completed & Live camera, fusion, perception, risk, and decision frames \\
+\hline
+Real-video object detection & Completed & YOLO11n ONNX uploaded-video pipeline \\
+\hline
+Responsive playback controls & Validated & Pause, Resume, and Stop integration test \\
+\hline
+Full trained SVEFusion model & Future work & Architecture is defined; training and calibration are not claimed \\
+\hline
+Real vehicle actuation and certification & Future work & Requires hardware, ROS 2 integration, and safety validation \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Completed Deliverables}
+\begin{enumerate}
+\item A documented five-layer Agentic AI highway-safety architecture.
+\item A browser demonstrator for visual explanation and early design validation.
+\item A Gazebo Jetty SDF highway world with vehicles, pedestrian, weather, and sensors.
+\item A scenario controller implementing dynamic TTC, hysteresis, AEB, and passenger output.
+\item A native C++/Qt Gazebo panel showing each layer and its current data.
+\item An uploaded-video analyzer using OpenCV, YOLO11n ONNX, and ONNX Runtime.
+\item Responsive Pause, Resume, and Stop controls with a non-blocking preview bridge.
+\item Automated controller and video-pipeline tests, launch scripts, README, LaTeX source, and compiled PDF.
+\end{enumerate}
+
+\section{Individual Contribution}
+\par\noindent Shreya Kumari carried out the project study, framework design, simulation specification, interface iteration, Gazebo integration, test interpretation, documentation, and final reporting under the guidance of the project expert and PS faculty. Open-source Gazebo, Qt, OpenCV, ONNX Runtime, and YOLO11 components were integrated as engineering dependencies and are cited in the bibliography. No claim is made that the underlying pretrained detector or referenced research methods were developed as original algorithms in this project.
+
+\section{Final Term Status}
+\par\noindent At the end of the six-week term, the project has progressed from a theory-only concept to a tested dual-mode demonstrator. The Gazebo mode validates controlled sensor and hazard scenarios, while the uploaded-video mode demonstrates how camera frames can enter the same five-layer decision workflow. The completed work supports project demonstration, report evaluation, and further research development; deployment in a real vehicle remains outside the validated scope.
+
+\chapter{Results and Discussions}
+\section{Simulation Output}
+\par\noindent The completed Gazebo simulation provides a third-person highway world and a native five-layer framework panel. The user can restart clear-road, fog, cut-in, and pedestrian scenarios while viewing sensor status, tracked object, range, closing speed, dynamic TTC, stopping distance, brake percentage, vehicle command, and passenger explanation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/gazebo_highway_world.png}
+\caption{Full Gazebo Jetty 3D highway world showing the ego vehicle, lead vehicle, traffic lanes, roadside state beacon, and distant traffic.}
+\label{fig:gazeboworld}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/gazebo_live_framework.png}
+\caption{Gazebo Jetty highway simulation with the native five-layer Agentic AI Safety Framework panel and Layer 1/Layer 2 live frames.}
+\label{fig:gazebo}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/gazebo_cutin_framework.png}
+\caption{Live cut-in scenario in PREPARE state: the Layer 1 frame identifies the cut-in vehicle while the Gazebo world shows its physical position in front of the ego vehicle.}
+\label{fig:gazebocutin}
+\end{figure}
+
+\par\noindent Figures \ref{fig:gazeboworld}--\ref{fig:gazebocutin} show three complementary views of the implementation: the complete 3D road environment, the detailed sensing and fusion panel, and the synchronized cut-in hazard. Together they demonstrate that the framework panel is linked to the progressing Gazebo scenario rather than being a static illustration.
+
+\par\noindent The earlier browser simulation remains useful as a conceptual visualization and design prototype. Figure \ref{fig:monitor} shows its architecture monitor, while Fig. \ref{fig:gazebo} shows the implemented Gazebo environment used for current validation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/simulation_architecture_monitor.png}
+\caption{Live architecture monitor showing working layers and active components inside each layer.}
+\label{fig:monitor}
+\end{figure}
+
+\section{Simulation Modes}
+\par\noindent The earlier browser demonstrator provides three visual modes:
+
+\begin{itemize}
+\item Real view shows a clean third-person highway scene.
+\item Sensor view overlays camera, LiDAR, radar, and perception outputs.
+\item Explain view labels the AI pipeline stages directly on the live scene.
+\end{itemize}
+
+\section{Verification Results}
+\begin{table}[H]
+\centering
+\caption{Implemented verification checks}
+\label{tab:verification}
+\begin{tabular}{|p{4.0cm}|p{5.0cm}|p{3.4cm}|}
+\hline
+\textbf{Check} & \textbf{Observed result} & \textbf{Status} \\
+\hline
+Uploaded-video protocol & Six generated video frames completed all five JSON layers and produced valid atomic JPEG previews & Passed \\
+\hline
+Playback controls & Pause held the analyzer, Resume produced the next frame, and Stop exited within the timeout & Passed \\
+\hline
+Scenario controller & Clear, fog, cut-in, and pedestrian cases generated expected SAFE, WARNING, PREPARE, and AEB states & Passed \\
+\hline
+Native panel build & CMake compiled and linked \texttt{libHighwayLayerPanel.so} with Qt 6 and Gazebo libraries & Passed \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Problems Faced and Resolutions}
+\begin{table}[H]
+\centering
+\caption{Major implementation problems and resolutions}
+\label{tab:problems}
+\begin{tabular}{|p{3.6cm}|p{4.4cm}|p{4.5cm}|}
+\hline
+\textbf{Problem} & \textbf{Cause} & \textbf{Resolution} \\
+\hline
+Gazebo panel could not compile & Ubuntu installation initially lacked a C++ compiler & Installed/configured \texttt{g++} and passed its path to CMake \\
+\hline
+Video playback appeared to hang & Base64 JPEGs were embedded in large JSON messages and decoded on the GUI path & Replaced them with atomic temporary JPEG files and asynchronous QML loading \\
+\hline
+Pause/Stop could become unresponsive & The first design suspended the complete analyzer process using OS signals & Replaced suspension with cooperative PAUSE, RESUME, and STOP commands \\
+\hline
+Gazebo rendering slowed during inference & ONNX Runtime competed for all available CPU resources & Limited inference to two threads and four analyzed frames per second \\
+\hline
+Real video has no LiDAR/radar & Uploaded dashcam files contain camera pixels only & Marked unavailable sensors explicitly and used temporal camera association instead of claiming full fusion \\
+\hline
+WSLg window intermittently failed to appear & Windows/WSL graphics-session startup issue & Used a clean WSL restart and the dedicated PowerShell launcher \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Limitations}
+\par\noindent The prototype is an educational and research demonstrator, not a certified automotive controller. Gazebo scenario distances use simulated geometry, while video distance is a monocular approximation based on assumed object size. The uploaded-video command is advisory and does not actuate a real vehicle. SVEFusion, V2X transmission, speech output, and hardware-in-the-loop validation remain future integration tasks.
+
+\section{Advantages}
+\begin{table}[H]
+\centering
+\caption{Advantages of the proposed framework}
+\label{tab:advantages}
+\begin{tabular}{|p{3.7cm}|p{4.2cm}|p{4.4cm}|}
+\hline
+\textbf{Existing Approach} & \textbf{Limitation} & \textbf{Proposed Solution} \\
+\hline
+Camera-only detection & Fails in fog and darkness & LiDAR and radar provide complementary sensing \\
+\hline
+Single black-box model & Poor explainability & Agentic reasoning chain \\
+\hline
+Fixed alert thresholds & False alarms and unstable alerts & TTC state machine with hysteresis \\
+\hline
+Text-only warnings & Slow driver response & Voice and dashboard alerts \\
+\hline
+Driver-only alerts & No V2X communication & V2X-style output support \\
+\hline
+\end{tabular}
+\end{table}
+
+\chapter{Conclusions and Future Work}
+\par\noindent This project demonstrates a working five-layer agentic AI framework for highway-safety education and validation. The Gazebo implementation connects a 3D highway world, simulated sensing, temporal perception, dynamic TTC, AEB policy, vehicle commands, and passenger-facing explanations. The same panel also accepts real road video and runs YOLO11n ONNX inference without misrepresenting camera-only data as LiDAR-radar fusion. The final cooperative control and temporary-frame architecture keeps Pause, Resume, and Stop responsive while preserving the 3D simulation.
+
+\par\noindent Future work includes training or fine-tuning perception models in PyTorch on highway-specific and adverse-weather data, implementing the complete SVEFusion network with calibrated LiDAR and 4D radar, replacing monocular distance assumptions with camera calibration or depth sensing, integrating ROS 2 topics and vehicle-control interfaces, generating V2X DENM messages, adding actual TTS output, and performing hardware-in-the-loop and safety-standard evaluation. More detailed tyre-road friction, traffic behavior, and sensor-noise models can further improve Gazebo fidelity.
+
+\chapter{Recommendations}
+\par\noindent The proposed framework is suitable for educational demonstrations, intelligent transportation system prototypes, and early-stage safety assistant development. For deployment, the simulation should be connected with real sensor data, validated under adverse weather datasets, and tested against safety-critical automotive standards.
+
+\bibliography{ref}
+\addcontentsline{toc}{chapter}{Bibliography}
+
+\appendix
+\chapter{Simulation Files}
+\par\noindent The complete project is implemented using the following principal files:
+\begin{itemize}
+\item \path{index.html}: browser interface structure and two visual canvases.
+\item \path{styles.css}: browser dashboard, highway viewport, layer panels, and responsive layout.
+\item \path{script.js}: browser scenarios, animation loop, road rendering, layer rendering, and TTC decisions.
+\item \path{gazebo_sim/worlds/highway_safety.sdf}: 3D highway, vehicles, pedestrian, sensors, and Gazebo GUI configuration.
+\item \path{gazebo_sim/plugins/highway_controller.py}: scenario motion, dynamic TTC, hysteresis, AEB, and agent output.
+\item \path{gazebo_sim/gui/HighwayLayerPanel.cc}: Gazebo transport bridge and video-process controller.
+\item \path{gazebo_sim/gui/HighwayLayerPanel.qml}: five-layer visual frames, telemetry, and playback controls.
+\item \path{gazebo_sim/scripts/video_ai_analyzer.py}: YOLO11n ONNX video inference and temporal risk estimation.
+\item \path{gazebo_sim/scripts/run_gazebo_wsl.ps1}: Windows-to-WSL Gazebo launcher.
+\item \path{gazebo_sim/tests/test_controller_logic.py}: scenario and TTC policy tests.
+\item Video integration test: \path{gazebo_sim/tests/}\path{test_video_ai_pipeline.py}. This checks the protocol and Pause, Resume, and Stop controls.
+\end{itemize}
+
+\chapter{Main Equations}
+\begin{equation}
+S_t = \{C_t, L_t, R_t\}
+\end{equation}
+\begin{equation}
+F_{\text{fused}} = \text{VFE}(P_{\text{lidar}}) \oplus \text{RFE}(R_{\text{radar}})
+\end{equation}
+\begin{equation}
+\widetilde{p}^{\,v}_{i}=T^{v}_{s}\widetilde{p}^{\,s}_{i}
+\end{equation}
+\begin{equation}
+\hat{Z}_{t}=\frac{f_x W_c}{w_t}
+\end{equation}
+\begin{equation}
+\bar{v}_{\text{close},t}=0.68\bar{v}_{\text{close},t-1}+0.32v_{\text{close},t}
+\end{equation}
+\begin{equation}
+\text{TTC} = \frac{d}{v_{\text{rel}}}
+\end{equation}
+\begin{equation}
+\text{TTC}_{\text{dynamic}} =
+\text{TTC} \times \mu_{\text{road}} \times \gamma_{\text{brake}}
+\end{equation}
+\begin{equation}
+d_{\text{stop}} = \frac{v^2}{2a_{\max}\mu_{\text{road}}\gamma_{\text{brake}}}
+\end{equation}
+\end{document}

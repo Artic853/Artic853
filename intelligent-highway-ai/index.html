@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Agentic AI Highway Safety Simulation</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Agentic AI Highway Safety</p>
+          <h1>Multi-sensor TTC simulation</h1>
+        </div>
+        <div class="runtime-pill" aria-label="simulation runtime">
+          <span class="pulse"></span>
+          <span id="runState">Running</span>
+          <strong id="clock">00:00</strong>
+        </div>
+      </header>
+
+      <section class="sim-grid">
+        <section class="scene-panel" aria-label="visual highway simulation">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Layer 1 to Layer 4</p>
+              <h2>Live sensor fusion and risk state</h2>
+            </div>
+            <div class="toolbar" role="group" aria-label="simulation controls">
+              <button id="autoLiveBtn" class="live-on" type="button">Auto live</button>
+              <button id="playPauseBtn" type="button">Pause</button>
+              <button id="resetBtn" type="button">Reset</button>
+            </div>
+          </div>
+
+          <div class="scenario-tabs" role="tablist" aria-label="road scenarios">
+            <button class="active" data-scenario="clear" type="button">Clear</button>
+            <button data-scenario="fog" type="button">Fog + rain</button>
+            <button data-scenario="cutin" type="button">Cut-in</button>
+            <button data-scenario="pedestrian" type="button">Pedestrian</button>
+          </div>
+
+          <div class="view-tabs" role="group" aria-label="visual mode">
+            <button class="active" data-view="real" type="button">Real view</button>
+            <button data-view="sensor" type="button">Sensor view</button>
+            <button data-view="explain" type="button">Explain view</button>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="simCanvas" width="1200" height="620" aria-label="animated highway safety simulation"></canvas>
+            <div class="live-badge"><span></span> LIVE SYNTHETIC SENSOR FEED</div>
+          </div>
+
+          <div class="telemetry-strip" aria-label="live telemetry strip">
+            <div><span>Frame</span><strong id="frameValue">000000</strong></div>
+            <div><span>Scenario</span><strong id="scenarioValue">Clear highway</strong></div>
+            <div><span>Lead velocity</span><strong><span id="leadVelocity">--</span> km/h</strong></div>
+            <div><span>AEB brake</span><strong><span id="brakePressure">0</span>%</strong></div>
+          </div>
+        </section>
+
+        <aside class="side-panel" aria-label="risk assessment and alert">
+          <div class="risk-card" id="riskCard">
+            <span>Risk state</span>
+            <strong id="riskState">SAFE</strong>
+            <small id="stateReason">No immediate collision risk</small>
+          </div>
+
+          <div class="component-card">
+            <div class="panel-head compact">
+              <div>
+                <p class="eyebrow">Working architecture</p>
+                <h2>Layers and components</h2>
+              </div>
+            </div>
+            <div id="componentStack" class="component-stack"></div>
+          </div>
+
+          <div class="kpi-grid" aria-label="live safety metrics">
+            <div class="kpi">
+              <span>TTC</span>
+              <strong><span id="ttcValue">--</span>s</strong>
+            </div>
+            <div class="kpi">
+              <span>Dynamic TTC</span>
+              <strong><span id="dynamicTtc">--</span>s</strong>
+            </div>
+            <div class="kpi">
+              <span>Distance</span>
+              <strong><span id="distanceValue">--</span>m</strong>
+            </div>
+            <div class="kpi">
+              <span>Fusion confidence</span>
+              <strong><span id="fusionConfidence">--</span>%</strong>
+            </div>
+            <div class="kpi">
+              <span>Pipeline latency</span>
+              <strong><span id="latencyValue">--</span>ms</strong>
+            </div>
+            <div class="kpi">
+              <span>Packets/sec</span>
+              <strong><span id="packetRate">--</span></strong>
+            </div>
+          </div>
+
+          <div class="stream-card">
+            <div class="panel-head compact">
+              <div>
+                <p class="eyebrow">Live bus</p>
+                <h2>Sensor stream</h2>
+              </div>
+            </div>
+            <div id="sensorFeed" class="sensor-feed"></div>
+          </div>
+
+          <div class="alert-box">
+            <div class="panel-head compact">
+              <div>
+                <p class="eyebrow">Layer 5</p>
+                <h2>Agentic alert JSON</h2>
+              </div>
+            </div>
+            <pre id="alertJson"></pre>
+          </div>
+
+          <div class="controls-card">
+            <label>
+              Ego speed
+              <input id="egoSpeed" type="range" min="45" max="120" value="88">
+              <output id="egoSpeedOut">88 km/h</output>
+            </label>
+            <label>
+              Road adhesion
+              <input id="adhesion" type="range" min="45" max="100" value="92">
+              <output id="adhesionOut">0.92</output>
+            </label>
+            <label>
+              Brake capability
+              <input id="brakeFactor" type="range" min="60" max="110" value="96">
+              <output id="brakeOut">0.96</output>
+            </label>
+          </div>
+        </aside>
+      </section>
+
+      <section class="lower-grid">
+        <article class="layer-viewer">
+          <div class="panel-head compact">
+            <div>
+              <p class="eyebrow">Layer-by-layer view</p>
+              <h2 id="layerViewerTitle">Layer 1: Multi-sensor input</h2>
+            </div>
+            <button id="nextLayerBtn" type="button">Next layer</button>
+          </div>
+          <div class="layer-tabs" role="tablist" aria-label="framework layer viewer">
+            <button class="active" data-layer="0" type="button">1 Input</button>
+            <button data-layer="1" type="button">2 Fusion</button>
+            <button data-layer="2" type="button">3 Perception</button>
+            <button data-layer="3" type="button">4 Risk</button>
+            <button data-layer="4" type="button">5 Agents</button>
+          </div>
+          <div class="layer-visual" id="layerVisual" aria-label="selected layer visualization">
+            <canvas id="layerCanvas" width="900" height="470"></canvas>
+          </div>
+          <div class="layer-explain">
+            <strong id="layerOutput">Raw camera, LiDAR, and radar frames</strong>
+            <p id="layerExplainText">Layer 1 captures real-world highway data from complementary sensors before any AI reasoning begins.</p>
+          </div>
+        </article>
+
+        <article class="pipeline-panel">
+          <div class="panel-head compact">
+            <div>
+              <p class="eyebrow">Complete pipeline</p>
+              <h2>Five-layer framework</h2>
+            </div>
+          </div>
+          <div class="pipeline" id="pipeline"></div>
+        </article>
+
+        <article class="agent-panel">
+          <div class="panel-head compact">
+            <div>
+              <p class="eyebrow">SMAA style collaboration</p>
+              <h2>Autonomous agents</h2>
+            </div>
+          </div>
+          <div class="agent-grid" id="agentGrid"></div>
+        </article>
+
+        <article class="event-panel">
+          <div class="panel-head compact">
+            <div>
+              <p class="eyebrow">Runtime trace</p>
+              <h2>Live event log</h2>
+            </div>
+          </div>
+          <ul id="eventLog" class="event-log"></ul>
+        </article>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

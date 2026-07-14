@@ -1,0 +1,346 @@
+<?xml version="1.0" ?>
+<sdf version="1.10">
+  <world name="highway_safety">
+    <physics name="highway_physics" type="ignored">
+      <max_step_size>0.01</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <gravity>0 0 -9.81</gravity>
+
+    <scene>
+      <ambient>0.55 0.58 0.62 1</ambient>
+      <background>0.50 0.72 0.88 1</background>
+      <shadows>true</shadows>
+      <sky/>
+    </scene>
+
+    <gui fullscreen="false">
+      <plugin filename="MinimalScene" name="3D View">
+        <gz-gui>
+          <title>Third-Person Highway View</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">docked</property>
+        </gz-gui>
+        <engine>ogre2</engine>
+        <scene>scene</scene>
+        <ambient_light>0.55 0.58 0.62</ambient_light>
+        <background_color>0.50 0.72 0.88</background_color>
+        <camera_pose>-18 -15 9 0 0.35 0.62</camera_pose>
+      </plugin>
+      <plugin filename="GzSceneManager" name="Scene Manager">
+        <gz-gui>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="width">5</property>
+          <property type="double" key="height">5</property>
+          <property type="string" key="state">floating</property>
+          <property type="bool" key="showTitleBar">false</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="InteractiveViewControl" name="Interactive View Control">
+        <gz-gui>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="width">5</property>
+          <property type="double" key="height">5</property>
+          <property type="string" key="state">floating</property>
+          <property type="bool" key="showTitleBar">false</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="CameraTracking" name="Camera Tracking">
+        <gz-gui>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="width">5</property>
+          <property type="double" key="height">5</property>
+          <property type="string" key="state">floating</property>
+          <property type="bool" key="showTitleBar">false</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="SelectEntities" name="Select Entities">
+        <gz-gui>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="width">5</property>
+          <property type="double" key="height">5</property>
+          <property type="string" key="state">floating</property>
+          <property type="bool" key="showTitleBar">false</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="HighwayLayerPanel" name="Agentic AI Safety Framework">
+        <gz-gui>
+          <property type="string" key="state">floating</property>
+          <property type="bool" key="showTitleBar">true</property>
+          <property type="bool" key="resizable">true</property>
+          <property type="double" key="width">440</property>
+          <property type="double" key="minimumWidth">420</property>
+          <property type="double" key="height">640</property>
+          <property type="double" key="z">10</property>
+          <anchors target="3D View">
+            <line own="right" target="right"/>
+            <line own="top" target="top"/>
+          </anchors>
+        </gz-gui>
+      </plugin>
+    </gui>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 100 0 0 0</pose>
+      <diffuse>0.95 0.92 0.84 1</diffuse>
+      <specular>0.25 0.25 0.25 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.45 0.20 -0.87</direction>
+    </light>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-python-system-loader-system" name="gz::sim::systems::PythonSystemLoader">
+      <module_name>highway_controller</module_name>
+      <step_size>0.01</step_size>
+      <scenario_duration>12.0</scenario_duration>
+    </plugin>
+
+    <!-- Grass shoulders and surrounding terrain. -->
+    <model name="terrain">
+      <static>true</static>
+      <link name="terrain_link">
+        <collision name="terrain_collision">
+          <geometry><box><size>700 120 0.1</size></box></geometry>
+        </collision>
+        <visual name="terrain_visual">
+          <geometry><box><size>700 120 0.1</size></box></geometry>
+          <material>
+            <ambient>0.16 0.34 0.14 1</ambient>
+            <diffuse>0.22 0.48 0.19 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Three-lane highway with edge and lane markings. -->
+    <model name="highway">
+      <static>true</static>
+      <pose>0 0 0.08 0 0 0</pose>
+      <link name="road_link">
+        <collision name="road_collision">
+          <geometry><box><size>650 14 0.18</size></box></geometry>
+        </collision>
+        <visual name="road_surface">
+          <geometry><box><size>650 14 0.18</size></box></geometry>
+          <material>
+            <ambient>0.09 0.10 0.11 1</ambient>
+            <diffuse>0.13 0.14 0.15 1</diffuse>
+          </material>
+        </visual>
+
+        <visual name="lane_divider_left">
+          <pose>0 1.75 0.105 0 0 0</pose>
+          <geometry><box><size>650 0.10 0.025</size></box></geometry>
+          <material><ambient>0.92 0.92 0.86 1</ambient><diffuse>1 1 0.92 1</diffuse></material>
+        </visual>
+        <visual name="lane_divider_right">
+          <pose>0 -1.75 0.105 0 0 0</pose>
+          <geometry><box><size>650 0.10 0.025</size></box></geometry>
+          <material><ambient>0.92 0.92 0.86 1</ambient><diffuse>1 1 0.92 1</diffuse></material>
+        </visual>
+        <visual name="road_edge_left">
+          <pose>0 5.35 0.11 0 0 0</pose>
+          <geometry><box><size>650 0.16 0.03</size></box></geometry>
+          <material><ambient>0.96 0.96 0.92 1</ambient><diffuse>1 1 0.95 1</diffuse></material>
+        </visual>
+        <visual name="road_edge_right">
+          <pose>0 -5.35 0.11 0 0 0</pose>
+          <geometry><box><size>650 0.16 0.03</size></box></geometry>
+          <material><ambient>0.96 0.96 0.92 1</ambient><diffuse>1 1 0.95 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="barriers">
+      <static>true</static>
+      <link name="barrier_link">
+        <collision name="left_collision">
+          <pose>0 7.2 0.42 0 0 0</pose>
+          <geometry><box><size>650 0.22 0.84</size></box></geometry>
+        </collision>
+        <collision name="right_collision">
+          <pose>0 -7.2 0.42 0 0 0</pose>
+          <geometry><box><size>650 0.22 0.84</size></box></geometry>
+        </collision>
+        <visual name="left_guardrail">
+          <pose>0 7.2 0.42 0 0 0</pose>
+          <geometry><box><size>650 0.22 0.84</size></box></geometry>
+          <material><ambient>0.55 0.58 0.61 1</ambient><diffuse>0.70 0.73 0.76 1</diffuse></material>
+        </visual>
+        <visual name="right_guardrail">
+          <pose>0 -7.2 0.42 0 0 0</pose>
+          <geometry><box><size>650 0.22 0.84</size></box></geometry>
+          <material><ambient>0.55 0.58 0.61 1</ambient><diffuse>0.70 0.73 0.76 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Ego vehicle. The sensors provide real Gazebo topics. -->
+    <model name="ego_vehicle">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="base_link">
+        <visual name="body">
+          <pose>0 0 0.72 0 0 0</pose>
+          <geometry><box><size>4.6 1.95 0.78</size></box></geometry>
+          <material><ambient>0.03 0.45 0.72 1</ambient><diffuse>0.04 0.62 0.92 1</diffuse></material>
+        </visual>
+        <visual name="roof">
+          <pose>-0.15 0 1.28 0 0 0</pose>
+          <geometry><box><size>2.45 1.72 0.55</size></box></geometry>
+          <material><ambient>0.05 0.15 0.20 1</ambient><diffuse>0.08 0.23 0.29 1</diffuse></material>
+        </visual>
+        <visual name="sensor_pod">
+          <pose>0.25 0 1.75 0 0 0</pose>
+          <geometry><cylinder><radius>0.22</radius><length>0.18</length></cylinder></geometry>
+          <material><ambient>0.02 0.65 0.70 1</ambient><diffuse>0.05 0.90 0.92 1</diffuse><emissive>0.02 0.35 0.38 1</emissive></material>
+        </visual>
+        <visual name="wheel_fl"><pose>1.45 1.0 0.38 1.5708 0 0</pose><geometry><cylinder><radius>0.37</radius><length>0.22</length></cylinder></geometry><material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.04 0.04 0.04 1</diffuse></material></visual>
+        <visual name="wheel_fr"><pose>1.45 -1.0 0.38 1.5708 0 0</pose><geometry><cylinder><radius>0.37</radius><length>0.22</length></cylinder></geometry><material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.04 0.04 0.04 1</diffuse></material></visual>
+        <visual name="wheel_rl"><pose>-1.45 1.0 0.38 1.5708 0 0</pose><geometry><cylinder><radius>0.37</radius><length>0.22</length></cylinder></geometry><material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.04 0.04 0.04 1</diffuse></material></visual>
+        <visual name="wheel_rr"><pose>-1.45 -1.0 0.38 1.5708 0 0</pose><geometry><cylinder><radius>0.37</radius><length>0.22</length></cylinder></geometry><material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.04 0.04 0.04 1</diffuse></material></visual>
+
+        <sensor name="front_camera" type="camera">
+          <pose>2.15 0 1.42 0 0 0</pose>
+          <always_on>true</always_on>
+          <update_rate>20</update_rate>
+          <topic>/highway/camera</topic>
+          <camera>
+            <horizontal_fov>1.396</horizontal_fov>
+            <image><width>960</width><height>540</height><format>R8G8B8</format></image>
+            <clip><near>0.15</near><far>180</far></clip>
+            <noise><type>gaussian</type><mean>0</mean><stddev>0.002</stddev></noise>
+          </camera>
+        </sensor>
+
+        <sensor name="roof_lidar" type="gpu_lidar">
+          <pose>0.25 0 1.86 0 0 0</pose>
+          <always_on>true</always_on>
+          <update_rate>15</update_rate>
+          <visualize>true</visualize>
+          <topic>/highway/lidar</topic>
+          <lidar>
+            <scan>
+              <horizontal><samples>720</samples><resolution>1</resolution><min_angle>-2.35</min_angle><max_angle>2.35</max_angle></horizontal>
+              <vertical><samples>16</samples><resolution>1</resolution><min_angle>-0.20</min_angle><max_angle>0.20</max_angle></vertical>
+            </scan>
+            <range><min>0.4</min><max>140</max><resolution>0.03</resolution></range>
+            <noise><type>gaussian</type><mean>0</mean><stddev>0.015</stddev></noise>
+          </lidar>
+        </sensor>
+
+        <!-- Gazebo has no native automotive 4D-radar sensor. This sparse GPU lidar is a radar-range proxy. -->
+        <sensor name="front_radar_proxy" type="gpu_lidar">
+          <pose>2.28 0 0.78 0 0 0</pose>
+          <always_on>true</always_on>
+          <update_rate>20</update_rate>
+          <visualize>true</visualize>
+          <topic>/highway/radar_proxy</topic>
+          <lidar>
+            <scan>
+              <horizontal><samples>96</samples><resolution>1</resolution><min_angle>-0.62</min_angle><max_angle>0.62</max_angle></horizontal>
+              <vertical><samples>4</samples><resolution>1</resolution><min_angle>-0.08</min_angle><max_angle>0.08</max_angle></vertical>
+            </scan>
+            <range><min>0.8</min><max>190</max><resolution>0.08</resolution></range>
+            <noise><type>gaussian</type><mean>0</mean><stddev>0.08</stddev></noise>
+          </lidar>
+        </sensor>
+      </link>
+    </model>
+
+    <!-- Traffic vehicles are kinematically moved by highway_controller.py. -->
+    <model name="lead_vehicle">
+      <static>true</static><pose>62 0 0 0 0 0</pose>
+      <link name="body_link">
+        <visual name="body"><pose>0 0 0.75 0 0 0</pose><geometry><box><size>4.5 1.9 0.85</size></box></geometry><material><ambient>0.92 0.38 0.07 1</ambient><diffuse>1.0 0.52 0.10 1</diffuse></material></visual>
+        <visual name="roof"><pose>-0.15 0 1.30 0 0 0</pose><geometry><box><size>2.4 1.65 0.52</size></box></geometry><material><ambient>0.12 0.16 0.18 1</ambient><diffuse>0.16 0.23 0.26 1</diffuse></material></visual>
+        <visual name="wheel_fl"><pose>1.4 0.98 0.38 1.5708 0 0</pose><geometry><cylinder><radius>0.36</radius><length>0.22</length></cylinder></geometry><material><diffuse>0.03 0.03 0.03 1</diffuse></material></visual>
+        <visual name="wheel_fr"><pose>1.4 -0.98 0.38 1.5708 0 0</pose><geometry><cylinder><radius>0.36</radius><length>0.22</length></cylinder></geometry><material><diffuse>0.03 0.03 0.03 1</diffuse></material></visual>
+        <visual name="wheel_rl"><pose>-1.4 0.98 0.38 1.5708 0 0</pose><geometry><cylinder><radius>0.36</radius><length>0.22</length></cylinder></geometry><material><diffuse>0.03 0.03 0.03 1</diffuse></material></visual>
+        <visual name="wheel_rr"><pose>-1.4 -0.98 0.38 1.5708 0 0</pose><geometry><cylinder><radius>0.36</radius><length>0.22</length></cylinder></geometry><material><diffuse>0.03 0.03 0.03 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="cutin_vehicle">
+      <static>true</static><pose>45 -3.5 0 0 0 0</pose>
+      <link name="body_link">
+        <visual name="body"><pose>0 0 0.74 0 0 0</pose><geometry><box><size>4.35 1.88 0.80</size></box></geometry><material><ambient>0.75 0.07 0.12 1</ambient><diffuse>0.92 0.10 0.16 1</diffuse></material></visual>
+        <visual name="roof"><pose>-0.10 0 1.27 0 0 0</pose><geometry><box><size>2.35 1.62 0.50</size></box></geometry><material><ambient>0.10 0.14 0.17 1</ambient><diffuse>0.14 0.20 0.24 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="traffic_left">
+      <static>true</static><pose>92 3.5 0 0 0 0</pose>
+      <link name="body_link">
+        <visual name="body"><pose>0 0 0.78 0 0 0</pose><geometry><box><size>5.2 2.05 0.92</size></box></geometry><material><ambient>0.10 0.55 0.31 1</ambient><diffuse>0.13 0.72 0.40 1</diffuse></material></visual>
+        <visual name="roof"><pose>-0.25 0 1.36 0 0 0</pose><geometry><box><size>2.75 1.75 0.55</size></box></geometry><material><diffuse>0.10 0.18 0.20 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="traffic_right">
+      <static>true</static><pose>-28 -3.5 0 0 0 0</pose>
+      <link name="body_link">
+        <visual name="body"><pose>0 0 0.74 0 0 0</pose><geometry><box><size>4.3 1.88 0.80</size></box></geometry><material><ambient>0.72 0.72 0.75 1</ambient><diffuse>0.90 0.91 0.94 1</diffuse></material></visual>
+        <visual name="roof"><pose>-0.10 0 1.26 0 0 0</pose><geometry><box><size>2.3 1.60 0.50</size></box></geometry><material><diffuse>0.12 0.18 0.21 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="pedestrian">
+      <static>true</static><pose>110 9 0 0 0 0</pose>
+      <link name="pedestrian_link">
+        <visual name="body"><pose>0 0 1.05 0 0 0</pose><geometry><cylinder><radius>0.22</radius><length>1.25</length></cylinder></geometry><material><ambient>0.75 0.12 0.62 1</ambient><diffuse>0.92 0.20 0.78 1</diffuse></material></visual>
+        <visual name="head"><pose>0 0 1.88 0 0 0</pose><geometry><sphere><radius>0.24</radius></sphere></geometry><material><ambient>0.60 0.35 0.24 1</ambient><diffuse>0.78 0.52 0.37 1</diffuse></material></visual>
+        <visual name="leg_left"><pose>0 0.12 0.37 0 0 0</pose><geometry><cylinder><radius>0.08</radius><length>0.72</length></cylinder></geometry><material><diffuse>0.10 0.11 0.15 1</diffuse></material></visual>
+        <visual name="leg_right"><pose>0 -0.12 0.37 0 0 0</pose><geometry><cylinder><radius>0.08</radius><length>0.72</length></cylinder></geometry><material><diffuse>0.10 0.11 0.15 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Zebra crossing anchors the pedestrian scenario in a recognizable road scene. -->
+    <model name="pedestrian_crossing">
+      <static>true</static><pose>45 0 0.205 0 0 0</pose>
+      <link name="crossing_link">
+        <visual name="stripe_1"><pose>-1.75 0 0 0 0 0</pose><geometry><box><size>0.32 10.4 0.018</size></box></geometry><material><diffuse>0.92 0.92 0.88 1</diffuse></material></visual>
+        <visual name="stripe_2"><pose>-1.25 0 0 0 0 0</pose><geometry><box><size>0.32 10.4 0.018</size></box></geometry><material><diffuse>0.92 0.92 0.88 1</diffuse></material></visual>
+        <visual name="stripe_3"><pose>-0.75 0 0 0 0 0</pose><geometry><box><size>0.32 10.4 0.018</size></box></geometry><material><diffuse>0.92 0.92 0.88 1</diffuse></material></visual>
+        <visual name="stripe_4"><pose>-0.25 0 0 0 0 0</pose><geometry><box><size>0.32 10.4 0.018</size></box></geometry><material><diffuse>0.92 0.92 0.88 1</diffuse></material></visual>
+        <visual name="stripe_5"><pose>0.25 0 0 0 0 0</pose><geometry><box><size>0.32 10.4 0.018</size></box></geometry><material><diffuse>0.92 0.92 0.88 1</diffuse></material></visual>
+        <visual name="stripe_6"><pose>0.75 0 0 0 0 0</pose><geometry><box><size>0.32 10.4 0.018</size></box></geometry><material><diffuse>0.92 0.92 0.88 1</diffuse></material></visual>
+        <visual name="stripe_7"><pose>1.25 0 0 0 0 0</pose><geometry><box><size>0.32 10.4 0.018</size></box></geometry><material><diffuse>0.92 0.92 0.88 1</diffuse></material></visual>
+        <visual name="stripe_8"><pose>1.75 0 0 0 0 0</pose><geometry><box><size>0.32 10.4 0.018</size></box></geometry><material><diffuse>0.92 0.92 0.88 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- The active translucent corridor shows the safety envelope used by Layer 4. -->
+    <model name="risk_zone_safe"><static>true</static><pose>21 0 -3 0 0 0</pose><link name="link"><visual name="zone"><cast_shadows>false</cast_shadows><transparency>0.84</transparency><geometry><box><size>38 3.15 0.025</size></box></geometry><material><ambient>0.04 0.60 0.22 0.30</ambient><diffuse>0.08 0.92 0.35 0.30</diffuse><emissive>0.02 0.18 0.06 0.30</emissive></material></visual></link></model>
+    <model name="risk_zone_warning"><static>true</static><pose>21 0 -3 0 0 0</pose><link name="link"><visual name="zone"><cast_shadows>false</cast_shadows><transparency>0.80</transparency><geometry><box><size>38 3.15 0.03</size></box></geometry><material><ambient>0.82 0.57 0.02 0.35</ambient><diffuse>1.0 0.76 0.04 0.35</diffuse><emissive>0.35 0.19 0.01 0.35</emissive></material></visual></link></model>
+    <model name="risk_zone_prepare"><static>true</static><pose>21 0 -3 0 0 0</pose><link name="link"><visual name="zone"><cast_shadows>false</cast_shadows><transparency>0.76</transparency><geometry><box><size>38 3.15 0.035</size></box></geometry><material><ambient>0.90 0.30 0.02 0.40</ambient><diffuse>1.0 0.44 0.04 0.40</diffuse><emissive>0.42 0.10 0.01 0.40</emissive></material></visual></link></model>
+    <model name="risk_zone_aeb"><static>true</static><pose>21 0 -3 0 0 0</pose><link name="link"><visual name="zone"><cast_shadows>false</cast_shadows><transparency>0.70</transparency><geometry><box><size>38 3.15 0.04</size></box></geometry><material><ambient>0.82 0.02 0.02 0.45</ambient><diffuse>1.0 0.03 0.03 0.45</diffuse><emissive>0.55 0.01 0.01 0.45</emissive></material></visual></link></model>
+
+    <!-- Separate emissive meshes make the automatic braking response obvious. -->
+    <model name="ego_brake_left"><static>true</static><pose>-2.31 0.67 -3 0 0 0</pose><link name="link"><visual name="lamp"><pose>0 0 0.80 0 0 0</pose><geometry><box><size>0.10 0.42 0.20</size></box></geometry><material><ambient>0.80 0.01 0.01 1</ambient><diffuse>1.0 0.02 0.02 1</diffuse><emissive>1.0 0.0 0.0 1</emissive></material></visual></link></model>
+    <model name="ego_brake_right"><static>true</static><pose>-2.31 -0.67 -3 0 0 0</pose><link name="link"><visual name="lamp"><pose>0 0 0.80 0 0 0</pose><geometry><box><size>0.10 0.42 0.20</size></box></geometry><material><ambient>0.80 0.01 0.01 1</ambient><diffuse>1.0 0.02 0.02 1</diffuse><emissive>1.0 0.0 0.0 1</emissive></material></visual></link></model>
+
+    <!-- Layered translucent banks produce a visible loss of camera contrast in fog. -->
+    <model name="fog_bank_near"><static>true</static><pose>18 0 -12 0 0 0</pose><link name="link"><visual name="haze"><pose>0 0 3.2 0 0 0</pose><cast_shadows>false</cast_shadows><transparency>0.68</transparency><geometry><box><size>0.20 21 6.4</size></box></geometry><material><ambient>0.82 0.86 0.88 0.42</ambient><diffuse>0.88 0.91 0.92 0.42</diffuse></material></visual></link></model>
+    <model name="fog_bank_mid"><static>true</static><pose>38 0 -12 0 0 0</pose><link name="link"><visual name="haze"><pose>0 0 3.2 0 0 0</pose><cast_shadows>false</cast_shadows><transparency>0.62</transparency><geometry><box><size>0.25 21 6.4</size></box></geometry><material><ambient>0.82 0.86 0.88 0.48</ambient><diffuse>0.88 0.91 0.92 0.48</diffuse></material></visual></link></model>
+    <model name="fog_bank_far"><static>true</static><pose>64 0 -12 0 0 0</pose><link name="link"><visual name="haze"><pose>0 0 3.2 0 0 0</pose><cast_shadows>false</cast_shadows><transparency>0.56</transparency><geometry><box><size>0.30 21 6.4</size></box></geometry><material><ambient>0.82 0.86 0.88 0.54</ambient><diffuse>0.88 0.91 0.92 0.54</diffuse></material></visual></link></model>
+
+    <!-- Four roadside risk lamps. The active state rises above the barrier. -->
+    <model name="beacon_safe"><static>true</static><pose>12 -8.4 -3 0 0 0</pose><link name="link"><visual name="lamp"><geometry><cylinder><radius>0.42</radius><length>1.8</length></cylinder></geometry><material><ambient>0.05 0.75 0.25 1</ambient><diffuse>0.08 1.0 0.35 1</diffuse><emissive>0.03 0.55 0.18 1</emissive></material></visual></link></model>
+    <model name="beacon_warning"><static>true</static><pose>12 -8.4 -3 0 0 0</pose><link name="link"><visual name="lamp"><geometry><cylinder><radius>0.42</radius><length>1.8</length></cylinder></geometry><material><ambient>0.92 0.70 0.05 1</ambient><diffuse>1.0 0.85 0.08 1</diffuse><emissive>0.58 0.38 0.02 1</emissive></material></visual></link></model>
+    <model name="beacon_prepare"><static>true</static><pose>12 -8.4 -3 0 0 0</pose><link name="link"><visual name="lamp"><geometry><cylinder><radius>0.42</radius><length>1.8</length></cylinder></geometry><material><ambient>0.95 0.32 0.03 1</ambient><diffuse>1.0 0.46 0.05 1</diffuse><emissive>0.62 0.18 0.01 1</emissive></material></visual></link></model>
+    <model name="beacon_aeb"><static>true</static><pose>12 -8.4 -3 0 0 0</pose><link name="link"><visual name="lamp"><geometry><cylinder><radius>0.42</radius><length>1.8</length></cylinder></geometry><material><ambient>0.86 0.03 0.03 1</ambient><diffuse>1.0 0.04 0.04 1</diffuse><emissive>0.70 0.01 0.01 1</emissive></material></visual></link></model>
+  </world>
+</sdf>

@@ -1,0 +1,350 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{caption}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!8},
+  columns=fullflexible
+}
+
+\title{\textbf{Agentic AI Framework for Highway Safety}\\
+\large Multi-Sensor Fusion, TTC-Based Risk Assessment, and Explainable Driver Alerts}
+\author{Student Name}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This report presents an agentic artificial intelligence framework for highway safety. The proposed system combines camera, LiDAR, and 4D radar inputs to improve perception under real-world driving conditions. The framework uses sensor fusion, object detection, Time-to-Collision (TTC) risk assessment, and multi-agent explainable alert generation. A browser-based visual simulation was developed to demonstrate the framework layer by layer, including raw sensor input, SVEFusion, perception, TTC state transitions, and agentic driver warnings.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+Modern highway safety systems must operate in uncertain environments such as fog, rain, darkness, glare, dense traffic, sudden cut-ins, and pedestrian hazards. Traditional camera-only or single-model systems can fail when visibility is poor or when the system cannot explain why a warning is issued.
+
+The objective of this project is to design and demonstrate an \textbf{agentic AI framework for highway safety}. The framework uses multiple specialized AI agents and multiple sensors to produce timely, explainable, and actionable safety alerts.
+
+\section{Problem Statement}
+Traditional highway safety systems suffer from three major limitations:
+
+\begin{table}[h]
+\centering
+\caption{Limitations of traditional highway safety systems}
+\begin{tabular}{p{0.25\linewidth} p{0.35\linewidth} p{0.30\linewidth}}
+\toprule
+\textbf{Limitation} & \textbf{Description} & \textbf{Consequence} \\
+\midrule
+Single-sensor dependency & Camera-only systems fail in fog, rain, darkness, or glare. & Reduced perception reliability. \\
+Reactive response & Hazards are detected only when they are already critical. & Less time for preventive action. \\
+Black-box decisions & Alerts are generated without clear reasoning. & Driver distrust and poor explainability. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The proposed framework addresses these limitations through:
+\begin{enumerate}[label=\arabic*.]
+  \item Multi-sensor fusion using camera, LiDAR, and 4D radar.
+  \item Predictive TTC-based risk assessment.
+  \item Agentic explainable AI for driver alerts and V2X-style messages.
+\end{enumerate}
+
+\section{Agentic AI Paradigm}
+An agentic AI system is composed of multiple autonomous agents, each responsible for a specialized task. Instead of using one monolithic black-box model, the system separates perception, distance estimation, weather reasoning, language generation, and alert delivery into different agents.
+
+\begin{table}[h]
+\centering
+\caption{Traditional AI vs. Agentic AI}
+\begin{tabular}{p{0.28\linewidth} p{0.30\linewidth} p{0.30\linewidth}}
+\toprule
+\textbf{Aspect} & \textbf{Traditional AI} & \textbf{Agentic AI} \\
+\midrule
+Architecture & Single monolithic model & Multiple specialized agents \\
+Decision-making & End-to-end black box & Explicit reasoning chain \\
+Adaptability & Difficult to update independently & Agents can be updated separately \\
+Explainability & Often post-hoc & Built into the workflow \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Complete Framework Overview}
+The complete system is a five-layer pipeline:
+
+\[
+\text{Raw Sensor Data} \rightarrow \text{Fusion} \rightarrow \text{Perception} \rightarrow \text{Risk Assessment} \rightarrow \text{Agentic Output}
+\]
+
+The overall system can be represented as:
+
+\[
+\text{Alert} =
+\text{Agentic} \circ \text{Risk} \circ \text{Perception} \circ \text{Fusion} \circ \text{Sensors}(\text{Environment})
+\]
+
+Each layer depends on the output of the previous layer.
+
+\section{Layer 1: Multi-Sensor Input Acquisition}
+\subsection{Purpose}
+Layer 1 captures real-world highway data from multiple complementary sensors. No single sensor is reliable in all driving conditions; therefore, camera, LiDAR, and radar are combined.
+
+\begin{table}[h]
+\centering
+\caption{Sensor characteristics}
+\begin{tabular}{p{0.18\linewidth} p{0.25\linewidth} p{0.25\linewidth} p{0.22\linewidth}}
+\toprule
+\textbf{Sensor} & \textbf{Principle} & \textbf{Measures} & \textbf{Failure Mode} \\
+\midrule
+Camera & Visible light & Color, texture, shape & Darkness, fog, glare \\
+LiDAR & Time-of-flight laser pulses & Accurate 3D geometry & Heavy rain or snow \\
+4D Radar & Doppler radio waves & Range, velocity, angle & Sparse, low-resolution data \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The raw sensor data at time \(t\) is:
+
+\[
+S_t = \{C_t, L_t, R_t\}
+\]
+
+where \(C_t\) is the camera frame, \(L_t\) is the LiDAR point cloud, and \(R_t\) is the radar detection set.
+
+\subsection{Simulation Representation}
+In the visual simulation, Layer 1 is shown as a real-life-style highway camera feed with:
+\begin{itemize}
+  \item Camera image background.
+  \item LiDAR points over the road and detected objects.
+  \item Radar arcs and Doppler information.
+  \item Sensor confidence values.
+\end{itemize}
+
+\section{Layer 2: Sensor Fusion Using SVEFusion}
+\subsection{Purpose}
+Sensor fusion combines LiDAR and radar information into a unified 3D feature representation. Fusion is not simple overlaying; it requires coordinate alignment, voxelization, feature extraction, and salient enhancement.
+
+\subsection{Mathematical Formulation}
+The fused feature tensor is represented as:
+
+\[
+F_{\text{fused}} = \text{VFE}(P_{\text{lidar}}) \oplus \text{RFE}(R_{\text{radar}})
+\]
+
+where:
+\begin{itemize}
+  \item \(\text{VFE}\) is Voxel Feature Encoding for LiDAR points.
+  \item \(\text{RFE}\) is Radar Feature Encoding.
+  \item \(\oplus\) denotes feature concatenation.
+\end{itemize}
+
+Salient voxel enhancement assigns greater importance to voxels containing both LiDAR and radar evidence:
+
+\[
+w_{ijk} = \sigma(\alpha v^{\text{lidar}}_{ijk} + \beta v^{\text{radar}}_{ijk})
+\]
+
+This suppresses noise while preserving objects that are supported by multiple sensors.
+
+\section{Layer 3: Perception and Object Detection}
+\subsection{Purpose}
+The perception layer converts fused features into semantic understanding. It identifies what objects are present, where they are located, and how they are moving.
+
+For each detected object \(i\), the perception layer outputs:
+
+\[
+O_i = \{b_i, c_i, p_i, v_i\}
+\]
+
+where:
+\begin{itemize}
+  \item \(b_i\) is the 3D bounding box.
+  \item \(c_i\) is the class label.
+  \item \(p_i\) is the confidence score.
+  \item \(v_i\) is the velocity vector.
+\end{itemize}
+
+\subsection{Perception Tasks}
+\begin{enumerate}[label=\arabic*.]
+  \item Object detection: identifies the location of objects.
+  \item Classification: labels objects as vehicle, truck, pedestrian, etc.
+  \item Tracking: maintains object identity over time.
+  \item Prediction: estimates future object position.
+\end{enumerate}
+
+\section{Layer 4: TTC-Based Risk Assessment}
+\subsection{Purpose}
+Safety is not binary. The system must quantify risk continuously and decide when to warn or intervene.
+
+The main safety metric is Time-to-Collision:
+
+\[
+\text{TTC} = \frac{d}{v_{\text{rel}}}
+\]
+
+where \(d\) is distance to the obstacle and \(v_{\text{rel}}\) is the relative closing velocity.
+
+\subsection{Dynamic TTC}
+Road condition and braking capability are included using:
+
+\[
+\text{TTC}_{\text{dynamic}} =
+\text{TTC} \times \mu_{\text{road}} \times \gamma_{\text{brake}}
+\]
+
+where:
+\begin{itemize}
+  \item \(\mu_{\text{road}}\) is the road adhesion factor.
+  \item \(\gamma_{\text{brake}}\) is the braking capability factor.
+\end{itemize}
+
+\subsection{Risk State Machine}
+\begin{table}[h]
+\centering
+\caption{TTC risk states}
+\begin{tabular}{p{0.22\linewidth} p{0.22\linewidth} p{0.25\linewidth} p{0.22\linewidth}}
+\toprule
+\textbf{State} & \textbf{TTC Range} & \textbf{Driver Action} & \textbf{System Action} \\
+\midrule
+SAFE & \(> 5.0\,s\) & Normal driving & No alert \\
+WARNING & \(3.0-5.0\,s\) & Prepare to brake & Visual alert \\
+PREPARE & \(1.5-3.0\,s\) & Cover brake pedal & Voice alert and brake pre-charge \\
+AEB & \(< 1.5\,s\) & Emergency situation & Automatic braking \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Hysteresis is used to prevent rapid oscillation between states when TTC is close to a threshold.
+
+\section{Layer 5: Agentic Output Generation}
+\subsection{Purpose}
+The output layer converts risk assessment into explainable driver alerts. The alert must be timely, actionable, and understandable.
+
+\subsection{Agent Architecture}
+The system contains five cooperating agents:
+
+\begin{table}[h]
+\centering
+\caption{Agentic output architecture}
+\begin{tabular}{p{0.22\linewidth} p{0.38\linewidth} p{0.28\linewidth}}
+\toprule
+\textbf{Agent} & \textbf{Function} & \textbf{Output} \\
+\midrule
+Vision Agent & Summarizes detected scene objects & Vehicle ahead at 45 m \\
+Distance Agent & Computes distance, speed, and TTC & TTC = 2.9 s \\
+Weather Agent & Interprets road and weather conditions & Wet road, low visibility \\
+LLM Agent & Generates explainable alert text & Prepare to brake \\
+TTS Agent & Converts alert to speech & Voice warning \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Example Alert Output}
+\begin{lstlisting}
+{
+  "alert": "PREPARE: vehicle ahead at 42 meters.",
+  "risk_level": "PREPARE",
+  "environmental_summary": "Low visibility, wet road surface",
+  "risk_analysis": "Dynamic TTC is 2.4 seconds with 84% fusion confidence.",
+  "recommended_action": "Cover the brake. Prepare to stop.",
+  "system_action": "BRAKE_PRECHARGE"
+}
+\end{lstlisting}
+
+\section{Simulation Implementation}
+\subsection{Technology Used}
+The framework was implemented as a browser-based visual simulation using:
+\begin{itemize}
+  \item HTML for page structure.
+  \item CSS for interface layout and styling.
+  \item JavaScript Canvas for live visual simulation.
+\end{itemize}
+
+\subsection{Simulation Features}
+The simulation includes:
+\begin{itemize}
+  \item Third-person vehicle-follow highway view.
+  \item Moving traffic and changing scenarios.
+  \item Live camera, LiDAR, and radar visualization.
+  \item Layer-by-layer teaching viewer.
+  \item Right-side architecture monitor showing active components.
+  \item TTC and dynamic TTC calculation.
+  \item SAFE, WARNING, PREPARE, and AEB transitions.
+  \item Agentic alert JSON output.
+\end{itemize}
+
+\subsection{Scenarios}
+The simulation demonstrates four driving scenarios:
+\begin{enumerate}[label=\arabic*.]
+  \item Clear highway.
+  \item Fog and rain.
+  \item Cut-in vehicle.
+  \item Pedestrian hazard.
+\end{enumerate}
+
+\section{Advantages of the Proposed Framework}
+\begin{table}[h]
+\centering
+\caption{Advantages over existing approaches}
+\begin{tabular}{p{0.30\linewidth} p{0.30\linewidth} p{0.30\linewidth}}
+\toprule
+\textbf{Existing Approach} & \textbf{Limitation} & \textbf{Proposed Solution} \\
+\midrule
+Camera-only detection & Fails in fog and darkness & LiDAR and radar provide complementary sensing \\
+Single black-box model & Poor explainability & Agentic reasoning chain \\
+Fixed alert thresholds & False alarms and unstable alerts & TTC state machine with hysteresis \\
+Text-only warnings & Slow driver response & Voice and dashboard alerts \\
+Driver-only alerts & No V2X communication & V2X-style output support \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+This project demonstrates a complete agentic AI framework for highway safety. By combining multi-sensor fusion, perception, TTC-based risk assessment, and explainable multi-agent output, the system improves reliability and interpretability compared with traditional black-box approaches. The visual simulation provides an educational demonstration of how each layer works and how data flows from raw sensor input to final driver alert.
+
+\section{Future Work}
+Future improvements may include:
+\begin{itemize}
+  \item Integration with real camera or dashcam video.
+  \item Use of real datasets such as View-of-Delft.
+  \item Real-time object detection using YOLO or transformer-based models.
+  \item More realistic vehicle physics.
+  \item V2X DENM message generation.
+  \item Voice alert output using a TTS engine.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{svefusion}
+ScienceDirect, ``Voxel-based LiDAR and 4D radar fusion with salient voxel enhancement,'' 2025.
+
+\bibitem{ttc}
+IEEE Transactions on Intelligent Vehicles, ``Adaptive autonomous emergency braking strategy based on TTC-ML and LSTM,'' 2025.
+
+\bibitem{agentic}
+arXiv, ``Multi-Agent AI Framework for Road Situation Detection and C-ITS Message Generation,'' 2025.
+
+\bibitem{vod}
+ICCV, ``View-of-Delft: A multi-modal dataset for 3D object detection,'' 2023.
+\end{thebibliography}
+
+\end{document}
