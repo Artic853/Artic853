@@ -870,7 +870,8 @@ Driver-only alerts & No V2X communication & V2X-style output support \\
 \addcontentsline{toc}{chapter}{Bibliography}
 
 \appendix
-\chapter{Simulation Files}
+\chapter{Project Resources and Gazebo Launch Guide}
+\section{Simulation Files}
 \par\noindent The complete project is implemented using the following principal files:
 \begin{itemize}
 \item \path{index.html}: browser interface structure and two visual canvases.
@@ -886,7 +887,7 @@ Driver-only alerts & No V2X communication & V2X-style output support \\
 \item Video integration test: \path{gazebo_sim/tests/}\path{test_video_ai_pipeline.py}. This checks the protocol and Pause, Resume, and Stop controls.
 \end{itemize}
 
-\chapter{Main Equations}
+\section{Main Equations}
 \begin{equation}
 S_t = \{C_t, L_t, R_t\}
 \end{equation}
@@ -912,4 +913,50 @@ F_{\text{fused}} = \text{VFE}(P_{\text{lidar}}) \oplus \text{RFE}(R_{\text{radar
 \begin{equation}
 d_{\text{stop}} = \frac{v^2}{2a_{\max}\mu_{\text{road}}\gamma_{\text{brake}}}
 \end{equation}
+
+\clearpage
+\section{Opening the Gazebo World from GitHub}
+\label{app:github-gazebo}
+\par\noindent GitHub hosts the Gazebo world, controller, five-layer GUI panel, and launch scripts, but the interactive 3D application runs on the viewer's computer. The following procedure reproduces the project on Windows 11 through Ubuntu 24.04 in WSL2.
+
+\begin{center}
+\fbox{\begin{minipage}{0.92\textwidth}
+\textbf{Public Gazebo project}\\[0.12cm]
+\href{https://github.com/Artic853/Artic853/tree/main/intelligent-highway-ai/gazebo_sim}
+{\texttt{github.com/Artic853/Artic853/tree/main/}\\
+\texttt{intelligent-highway-ai/gazebo\_sim}}
+\end{minipage}}
+\end{center}
+
+\subsection*{One-time Windows and WSL setup}
+Open PowerShell as Administrator, install Ubuntu, and restart Windows if requested:
+\begin{lstlisting}[language={},basicstyle=\ttfamily\footnotesize]
+wsl --install -d Ubuntu-24.04
+\end{lstlisting}
+
+\subsection*{Clone the public project}
+Open PowerShell and download the repository:
+\begin{lstlisting}[language={},basicstyle=\ttfamily\footnotesize]
+cd "$HOME\Documents"
+git clone https://github.com/Artic853/Artic853.git
+cd ".\Artic853\intelligent-highway-ai\gazebo_sim"
+\end{lstlisting}
+
+\subsection*{Install and launch Gazebo}
+Open the Ubuntu 24.04 terminal. Replace \texttt{USERNAME} with the Windows account name, then run:
+\begin{lstlisting}[language={},basicstyle=\ttfamily\footnotesize]
+cd "/mnt/c/Users/USERNAME/Documents/Artic853/intelligent-highway-ai/gazebo_sim"
+chmod +x scripts/*.sh
+./scripts/install_gazebo_ubuntu.sh
+./scripts/run_gazebo.sh
+\end{lstlisting}
+
+\subsection*{Later launches}
+After installation, the complete 3D highway world and five-layer AI panel can be opened directly from PowerShell:
+\begin{lstlisting}[language={},basicstyle=\ttfamily\footnotesize]
+cd "$HOME\Documents\Artic853\intelligent-highway-ai\gazebo_sim"
+.\scripts\run_gazebo_wsl.ps1
+\end{lstlisting}
+
+\par\noindent The launched interface provides selectable clear-road, fog, cut-in, and pedestrian scenarios; live Layer 1--Layer 5 processing; TTC and stopping-distance calculations; vehicle commands; and passenger-facing AI explanations.
 \end{document}
