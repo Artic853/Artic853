@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shreya Kumari — backend and quantitative infrastructure</title>
+<meta name="description" content="Projects by Shreya Kumari: a saga-orchestrated e-commerce backend, a statistical arbitrage engine, a kdb+ tick database and a RAG platform over financial filings. Real measured numbers, caveats included.">
+<meta name="color-scheme" content="light dark">
+<style>
+/* ------------------------------------------------------------------ tokens */
+.viz-root {
+  color-scheme: light;
+  --surface-0:      #ffffff;
+  --surface-1:      #fcfcfb;
+  --surface-2:      #f0efec;
+  --border:         #e2e1dc;
+  --text-primary:   #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted:     #86847d;
+  --series-1:       #2a78d6;
+  --series-2:       #eb6834;
+  --series-3:       #1baf7a;
+  --series-4:       #eda100;
+  --series-5:       #e87ba4;
+  --good:           #008300;
+  --warning:        #eda100;
+  --critical:       #e34948;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-0: #121211; --surface-1: #1a1a19; --surface-2: #262624;
+    --border: #383835;
+    --text-primary: #ffffff; --text-secondary: #c3c2b7; --text-muted: #8f8e85;
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70;
+    --series-4: #c98500; --series-5: #d55181;
+    --good: #008300; --warning: #c98500; --critical: #e66767;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-0: #121211; --surface-1: #1a1a19; --surface-2: #262624;
+  --border: #383835;
+  --text-primary: #ffffff; --text-secondary: #c3c2b7; --text-muted: #8f8e85;
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70;
+  --series-4: #c98500; --series-5: #d55181;
+  --good: #008300; --warning: #c98500; --critical: #e66767;
+}
+
+/* ------------------------------------------------------------------- base */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--surface-0, #fff);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.viz-root {
+  background: var(--surface-0);
+  color: var(--text-primary);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+.mono, .num {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+h1, h2, h3 { margin: 0; font-weight: 650; letter-spacing: -0.01em; }
+h1 { font-size: 1.9rem; line-height: 1.25; }
+h2 { font-size: 1.1rem; }
+h3 { font-size: 0.95rem; }
+p  { margin: 0; }
+ul { margin: 0; padding: 0; }
+a { color: var(--text-primary); text-decoration-color: var(--border); text-underline-offset: 3px; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.skip {
+  position: absolute; left: -9999px; top: 0; z-index: 100;
+  background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px;
+  font-size: 0.85rem;
+}
+.skip:focus { left: 12px; top: 12px; }
+
+/* ----------------------------------------------------------------- header */
+header.site {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-1);
+  position: sticky; top: 0; z-index: 40;
+}
+.hdr {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 24px; max-width: 1200px; margin: 0 auto;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.brand .name { font-size: 0.98rem; font-weight: 650; letter-spacing: -0.01em; }
+.brand .desc { font-size: 0.8rem; color: var(--text-secondary); }
+@media (max-width: 700px) { .brand .desc { display: none; } }
+.hdr-right { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.hdr-link {
+  font-size: 0.8rem; color: var(--text-secondary); text-decoration: none;
+  padding: 5px 8px; border-radius: 6px; white-space: nowrap;
+}
+.hdr-link:hover { background: var(--surface-2); color: var(--text-primary); }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.75rem; color: var(--text-secondary);
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 4px 10px; background: var(--surface-0); white-space: nowrap;
+}
+.badge .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--good); flex: none; }
+[hidden] { display: none !important; }
+button.ghost {
+  font: inherit; font-size: 0.78rem;
+  background: var(--surface-0); color: var(--text-secondary);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 5px 10px; cursor: pointer; white-space: nowrap;
+}
+button.ghost:hover { background: var(--surface-2); color: var(--text-primary); }
+
+/* ------------------------------------------------------------------- hero */
+.hero { padding: 56px 0 40px; border-bottom: 1px solid var(--border); }
+.hero .lede { max-width: 62ch; }
+.hero h1 { margin-bottom: 14px; }
+.hero p + p { margin-top: 12px; }
+.hero p { color: var(--text-secondary); font-size: 1.02rem; }
+.hero .who { color: var(--text-muted); font-size: 0.85rem; margin-top: 18px; }
+.hero-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.85rem; text-decoration: none;
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 7px 12px; background: var(--surface-1); color: var(--text-primary);
+}
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--series-1); border-color: var(--series-1); color: #fff; }
+.btn.primary:hover { filter: brightness(0.94); }
+
+/* --------------------------------------------------------------- sections */
+section { padding: 40px 0; border-bottom: 1px solid var(--border); }
+.sec-head { margin-bottom: 6px; }
+.sec-sub { color: var(--text-secondary); font-size: 0.9rem; max-width: 70ch; margin-bottom: 20px; }
+
+/* ------------------------------------------------------------------ cards */
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex; flex-direction: column; gap: 12px;
+  min-width: 0;
+}
+.card h3 { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.card h3 .repo { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.95rem; }
+.card h3 .kind { font-size: 0.72rem; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.card .desc { color: var(--text-secondary); font-size: 0.9rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
+.chip {
+  font-size: 0.72rem; color: var(--text-secondary);
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 999px; padding: 2px 8px; white-space: nowrap;
+}
+.result {
+  border-left: 3px solid var(--series-1);
+  padding: 8px 0 8px 12px;
+  font-size: 0.87rem; color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.result .lbl {
+  display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--text-muted); margin-bottom: 2px;
+}
+.card .links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 4px; }
+.nodemo {
+  font-size: 0.8rem; color: var(--text-muted);
+  border: 1px dashed var(--border); border-radius: 8px; padding: 6px 11px;
+}
+.note {
+  display: flex; flex-direction: column; gap: 3px;
+  font-size: 0.8rem; color: var(--text-secondary);
+  background: var(--surface-2); border-radius: 8px; padding: 8px 10px;
+}
+.note .tag {
+  font-size: 0.68rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.note.warn .tag { color: var(--warning); }
+.note.crit .tag { color: var(--critical); }
+
+/* ----------------------------------------------------------------- tables */
+.tbl-card { padding: 0; overflow: hidden; }
+.tbl-card > .tbl-head { padding: 16px 20px 12px; display: flex; flex-direction: column; gap: 4px; }
+.tbl-head .prov { font-size: 0.78rem; color: var(--text-muted); }
+.scroller { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.85rem; }
+caption {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.scroll-hint { display: none; }
+th, td { text-align: left; padding: 8px 12px; border-top: 1px solid var(--border); vertical-align: top; }
+th:first-child, td:first-child { padding-left: 20px; }
+th:last-child, td:last-child { padding-right: 20px; }
+thead th { color: var(--text-muted); font-weight: 550; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
+td.num, th.num { text-align: right; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tbody tr:hover { background: var(--surface-2); }
+/* Status: a colour chip carries identity, the words carry the meaning — the
+   label never relies on colour, and the text keeps body-copy contrast. */
+.state {
+  display: inline-flex; align-items: baseline; gap: 7px;
+  font-size: 0.78rem; font-weight: 550; color: var(--text-secondary);
+}
+.state::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%;
+  flex: none; transform: translateY(-1px);
+}
+.state.good::before { background: var(--good); }
+.state.warn::before { background: var(--warning); }
+.state.crit::before { background: var(--critical); }
+
+.stack { display: flex; flex-direction: column; gap: 16px; }
+
+/* ----------------------------------------------------------------- footer */
+footer.site { padding: 28px 0 44px; color: var(--text-muted); font-size: 0.8rem; }
+footer.site p + p { margin-top: 6px; }
+footer.site a { color: var(--text-secondary); }
+
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; }
+  .hdr { padding: 10px 16px; }
+  .hero { padding: 36px 0 30px; }
+  h1 { font-size: 1.5rem; }
+  .hero p { font-size: 0.95rem; }
+  th:first-child, td:first-child { padding-left: 16px; }
+  th:last-child, td:last-child { padding-right: 16px; }
+  .tbl-card > .tbl-head { padding: 14px 16px 10px; }
+  .scroll-hint {
+    display: block; padding: 8px 16px 0; margin: 0;
+    font-size: 0.75rem; color: var(--text-muted);
+  }
+}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site">
+  <div class="hdr">
+    <div class="brand">
+      <span class="name">Shreya Kumari</span>
+      <span class="desc">backend &amp; quantitative infrastructure</span>
+    </div>
+    <div class="hdr-right">
+      <span class="badge" id="usage-badge" hidden>
+        <span class="pulse" aria-hidden="true"></span>
+        <span class="num" id="usage-count"></span>
+        <span id="usage-label"></span>
+      </span>
+      <a class="hdr-link" href="https://github.com/Artic853">GitHub</a>
+      <button class="ghost" id="theme-toggle" type="button" aria-pressed="false">Dark</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ------------------------------------------------------------- hero -->
+  <div class="hero">
+    <div class="wrap">
+      <div class="lede">
+        <h1>I build backend systems and the infrastructure quantitative work runs on.</h1>
+        <p>Distributed services that stay correct under concurrency, tick databases and
+           backtests that are honest about what they measured, and retrieval pipelines
+           whose answers you can trace back to a source document.</p>
+        <p>Every project below runs end to end. Every number on this page was measured by
+           code in the repo it belongs to — including the ones that did not go my way.</p>
+        <p class="who">Shreya Kumari · BITS Pilani, Hyderabad campus · GitHub <a href="https://github.com/Artic853">@Artic853</a></p>
+      </div>
+      <div class="hero-links">
+        <a class="btn primary" href="#projects">Projects</a>
+        <a class="btn" href="#results">Measured results</a>
+        <a class="btn" href="https://github.com/Artic853?tab=repositories">All repositories</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- --------------------------------------------------------- projects -->
+  <section id="projects">
+    <div class="wrap">
+      <h2 class="sec-head">Projects</h2>
+      <p class="sec-sub">Four systems with browser demos, plus a simulation that runs in the page.
+         Where a demo is not deployed the card says so rather than linking somewhere dead.</p>
+
+      <div class="grid">
+
+        <!-- finsight -->
+        <article class="card">
+          <h3><span class="repo">finsight</span> <span class="kind">RAG · streaming</span></h3>
+          <p class="desc">Cited question-answering over financial filings, plus a tick stream with
+             rolling z-score anomaly detection, joined by an agent that explains an anomaly from
+             that company's filings.</p>
+          <ul class="chips">
+            <li class="chip">Python</li><li class="chip">FastAPI</li><li class="chip">BM25 + dense</li>
+            <li class="chip">Claude citations API</li><li class="chip">SQLite (WAL)</li><li class="chip">asyncio</li>
+          </ul>
+          <p class="result"><span class="lbl">Measured</span>
+             recall@5 <span class="num">95.1%</span>, MRR <span class="num">0.798</span> over 61 queries
+             on a 54-document corpus; <span class="num">122–131k</span> ticks/s through detection and
+             storage on a 2-vCPU container.</p>
+          <div class="note"><span class="tag">Note</span>
+            <span>Runs with no API key — answers fall back to passages quoted verbatim from the
+              filings, and the header says which mode you are looking at.</span></div>
+          <div class="links">
+            <a class="btn" href="https://github.com/Artic853/finsight">Repository</a>
+            <span class="nodemo" data-demo="finsight">Demo not yet deployed</span>
+          </div>
+        </article>
+
+        <!-- arbitrage -->
+        <article class="card">
+          <h3><span class="repo">arbitrage</span> <span class="kind">quant research</span></h3>
+          <p class="desc">Pairs-trading pipeline: cointegration pair selection on 1,225 candidate
+             pairs, z-score mean-reversion signals, and a dollar-neutral backtest evaluated strictly
+             out-of-sample.</p>
+          <ul class="chips">
+            <li class="chip">Python</li><li class="chip">statsmodels</li><li class="chip">pandas</li>
+            <li class="chip">Jupyter</li><li class="chip">FastAPI</li><li class="chip">C++ / pybind11</li>
+          </ul>
+          <p class="result"><span class="lbl">Measured</span>
+             Out-of-sample Sharpe <span class="num">0.65</span> on the 5-pair portfolio
+             (Jan 2025 – Jul 2026, 33 trades, 10 bps costs). Walk-forward Sharpe
+             <span class="num">0.22</span>.</p>
+          <div class="note warn"><span class="tag">Caveat</span>
+            <span>Cointegration decays: one of the five pairs broke down entirely out-of-sample.
+              See the results table below.</span></div>
+          <div class="links">
+            <a class="btn" href="https://github.com/Artic853/arbitrage">Repository</a>
+            <span class="nodemo" data-demo="arbitrage">Demo not yet deployed</span>
+          </div>
+        </article>
+
+        <!-- kdbtrade -->
+        <article class="card">
+          <h3><span class="repo">kdbtrade</span> <span class="kind">tick database</span></h3>
+          <p class="desc">Tick-data platform on kdb+/q — schema, ingestion, date-partitioned
+             persistence and microstructure analytics (VWAP, OHLCV bars, realised volatility,
+             quoted spread) with a Python bridge and a browser dashboard.</p>
+          <ul class="chips">
+            <li class="chip">kdb+ / q</li><li class="chip">PyKX</li><li class="chip">Python</li>
+            <li class="chip">pandas</li><li class="chip">C++ / pybind11</li><li class="chip">FastAPI</li>
+          </ul>
+          <p class="result"><span class="lbl">Measured</span>
+             Dashboard fallback path ingests the 500,000-tick cap in <span class="num">0.29 s</span>
+             (~240 MB RSS) on a 2-vCPU container.</p>
+          <div class="note warn"><span class="tag">Caveat</span>
+            <span>kdb+ needs a per-user licence, so no free host can run it. The demo detects that
+              and computes the same analytics in pandas, and the page badge says so. The q path's
+              own throughput is unbenchmarked — I have not run it, so I do not quote it.</span></div>
+          <div class="links">
+            <a class="btn" href="https://github.com/Artic853/kdbtrade">Repository</a>
+            <span class="nodemo" data-demo="kdbtrade">Demo not yet deployed</span>
+          </div>
+        </article>
+
+        <!-- flashcart -->
+        <article class="card">
+          <h3><span class="repo">flashcart</span> <span class="kind">microservices</span></h3>
+          <p class="desc">Five-service e-commerce backend: catalog with cache-aside Redis, inventory
+             with reservations and pessimistic locking, saga-orchestrated orders over Kafka,
+             idempotent payments, and a gateway doing rate limiting and request tracing.</p>
+          <ul class="chips">
+            <li class="chip">Java 21</li><li class="chip">Spring Boot 3</li><li class="chip">Kafka</li>
+            <li class="chip">PostgreSQL</li><li class="chip">Redis</li><li class="chip">Docker Compose</li>
+            <li class="chip">TestContainers</li><li class="chip">k6</li>
+          </ul>
+          <p class="result"><span class="lbl">Proven by test</span>
+             10 concurrent reservations against 5 units of stock settle to exactly
+             <span class="num">5</span> successes — an integration test against a real PostgreSQL,
+             because row locks cannot be proven with mocks.</p>
+          <div class="note crit"><span class="tag">No hosted demo</span>
+            <span>Five JVMs plus Kafka, PostgreSQL and Redis do not fit any free tier, and I would
+              rather say that than deploy something crippled. The storefront UI is served by the
+              gateway at <span class="mono">localhost:8080</span> after
+              <span class="mono">docker-compose up</span>; a single-JVM <span class="mono">demo</span>
+              profile runs it against in-memory stubs and badges itself as stubbed.</span></div>
+          <div class="links">
+            <a class="btn" href="https://github.com/Artic853/flashcart">Repository</a>
+            <a class="btn" href="https://github.com/Artic853/flashcart/blob/main/DEPLOY.md">Run it locally</a>
+            <!-- Hidden unless DEMOS.flashcart is set to a self-hosted URL. -->
+            <span class="nodemo" data-demo="flashcart" hidden>Demo not yet deployed</span>
+          </div>
+        </article>
+
+        <!-- intelligent-highway-ai -->
+        <article class="card">
+          <h3><span class="repo">intelligent-highway-ai</span> <span class="kind">simulation</span></h3>
+          <p class="desc">Layered highway-safety prototype: simulated camera / LiDAR / radar input,
+             fusion and tracking, time-to-collision risk states, and an agent layer that explains
+             why an alert fired — in the browser, and in a Gazebo world.</p>
+          <ul class="chips">
+            <li class="chip">JavaScript</li><li class="chip">Python</li><li class="chip">Gazebo</li>
+            <li class="chip">ONNX Runtime</li><li class="chip">YOLO11n</li>
+          </ul>
+          <p class="result"><span class="lbl">What it is</span>
+             A visual and educational prototype, not a certified controller: synthetic traffic
+             objects and rule-based risk logic, with a written report and the Gazebo package
+             included.</p>
+          <div class="links">
+            <a class="btn" href="https://github.com/Artic853/Artic853/tree/main/intelligent-highway-ai">Source</a>
+            <a class="btn" href="intelligent-highway-ai/">Open the simulation</a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------------- results -->
+  <section id="results">
+    <div class="wrap">
+      <h2 class="sec-head">Measured results</h2>
+      <p class="sec-sub">Each number below comes from a results file or a benchmark committed in the
+         repo, and is labelled with the window, corpus or hardware it was measured on. The ones that
+         undercut the headline are here too — they are the interesting part.</p>
+
+      <div class="stack">
+
+        <!-- arbitrage results -->
+        <div class="card tbl-card">
+          <div class="tbl-head">
+            <h3>arbitrage — out-of-sample backtest</h3>
+            <p class="prov">Pairs selected on the formation period only (Jan 2022 – Dec 2024) and
+               traded on Jan 2025 – Jul 2026, which selection never saw. Dollar-neutral, $100k gross
+               notional per pair, 10 bps transaction cost. Source: <span class="mono">results/metrics.json</span>,
+               regenerated by <span class="mono">python run_all.py</span>.</p>
+          </div>
+          <p class="scroll-hint">Table scrolls sideways on a narrow screen.</p>
+          <div class="scroller">
+            <table>
+              <caption>Sharpe ratio, total return and maximum drawdown per traded pair.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Book</th>
+                  <th scope="col" class="num">Sharpe</th>
+                  <th scope="col" class="num">Total return</th>
+                  <th scope="col" class="num">Max drawdown</th>
+                  <th scope="col" class="num">Trades</th>
+                  <th scope="col">Assessment</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Portfolio, 5 pairs</th>
+                  <td class="num">0.65</td><td class="num">+5.8%</td><td class="num">−3.8%</td><td class="num">33</td>
+                  <td><span class="state good">Modest, real</span></td>
+                </tr>
+                <tr><th scope="row">HD / MA</th><td class="num">0.96</td><td class="num">+14.7%</td><td class="num">−5.4%</td><td class="num">7</td><td><span class="state good">Best pair</span></td></tr>
+                <tr><th scope="row">BRK-B / PG</th><td class="num">0.71</td><td class="num">+8.7%</td><td class="num">−5.5%</td><td class="num">7</td><td><span class="state good">Held up</span></td></tr>
+                <tr><th scope="row">BRK-B / SPGI</th><td class="num">0.66</td><td class="num">+10.6%</td><td class="num">−6.6%</td><td class="num">7</td><td><span class="state good">Held up</span></td></tr>
+                <tr><th scope="row">AVGO / JPM</th><td class="num">0.49</td><td class="num">+11.3%</td><td class="num">−14.6%</td><td class="num">6</td><td><span class="state warn">Deep drawdown</span></td></tr>
+                <tr><th scope="row">ACN / BRK-B</th><td class="num">−0.71</td><td class="num">−16.4%</td><td class="num">−19.5%</td><td class="num">6</td><td><span class="state crit">Broke down</span></td></tr>
+                <tr><th scope="row">Walk-forward, 14 windows</th><td class="num">0.22</td><td class="num">+5.4%</td><td class="num">—</td><td class="num">—</td><td><span class="state warn">Edge decays</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="tbl-head">
+            <p class="prov">The honest reading: formation-period cointegration decays. ACN/BRK-B stopped
+               mean-reverting out-of-sample and lost 16.4%; re-fitting the hedge ratio each quarter
+               (walk-forward) drops the Sharpe from 0.65 to 0.22. Diversifying across five pairs is
+               what keeps portfolio drawdown at −3.8% — not any single signal being good.
+               Selecting pairs on the same window you backtest on roughly doubles the headline Sharpe,
+               which is why that shortcut is not taken here.</p>
+          </div>
+        </div>
+
+        <!-- finsight results -->
+        <div class="card tbl-card">
+          <div class="tbl-head">
+            <h3>finsight — retrieval accuracy and streaming throughput</h3>
+            <p class="prov">Retrieval measured over 61 synthetic queries against a 54-document corpus
+               (50 generated filings + 4 samples), BM25 with MMR diversification. Source:
+               <span class="mono">data/eval_at_scale.json</span>, written by
+               <span class="mono">scripts/eval_at_scale.py</span> on Linux x86_64 / Python 3.11.
+               Throughput from <span class="mono">finsight/stream/bench.py</span>: 200,000 ticks through
+               z-score detection and WAL-mode SQLite storage, unthrottled.</p>
+          </div>
+          <p class="scroll-hint">Table scrolls sideways on a narrow screen.</p>
+          <div class="scroller">
+            <table>
+              <caption>Retrieval and pipeline measurements, with the run each came from.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Metric</th>
+                  <th scope="col" class="num">Value</th>
+                  <th scope="col">Measured on</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">recall@1</th><td class="num">70.5%</td><td>61 queries / 54 documents</td></tr>
+                <tr><th scope="row">recall@3</th><td class="num">88.5%</td><td>61 queries / 54 documents</td></tr>
+                <tr><th scope="row">recall@5</th><td class="num">95.1%</td><td>61 queries / 54 documents</td></tr>
+                <tr><th scope="row">MRR</th><td class="num">0.798</td><td>61 queries / 54 documents</td></tr>
+                <tr><th scope="row">Streaming throughput</th><td class="num">122–131k ticks/s</td><td>200k ticks, 2-vCPU Linux container, Python 3.11</td></tr>
+                <tr><th scope="row">Streaming throughput</th><td class="num">50–62k ticks/s</td><td>same benchmark, Windows 11 laptop</td></tr>
+                <tr><th scope="row">Test suite</th><td class="num">21 / 21</td><td>CI: Ubuntu + Windows, Python 3.11 and 3.12</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="tbl-head">
+            <p class="prov">Two throughput rows because one number without its hardware is not a
+               measurement. recall@1 at 70.5% is the number worth staring at: roughly three in ten
+               questions do not put the right passage first, which is exactly why answers are shown
+               with their citations rather than as bare prose. The deployed demo re-measures both on
+               its own host and shows those figures instead of these.</p>
+          </div>
+        </div>
+
+        <!-- kdbtrade + flashcart -->
+        <div class="card tbl-card">
+          <div class="tbl-head">
+            <h3>kdbtrade and flashcart — what is and is not measured</h3>
+            <p class="prov">Sources: <span class="mono">kdbtrade/DEPLOY.md</span> (development container)
+               and the flashcart test suite.</p>
+          </div>
+          <p class="scroll-hint">Table scrolls sideways on a narrow screen.</p>
+          <div class="scroller">
+            <table>
+              <caption>Measured figures, and the gaps that are deliberately left blank.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Project</th>
+                  <th scope="col">Claim</th>
+                  <th scope="col" class="num">Value</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">kdbtrade</th><td>Generate 500,000 simulated ticks</td><td class="num">3.2 s</td><td><span class="state good">Measured, 2-vCPU container</span></td></tr>
+                <tr><th scope="row">kdbtrade</th><td>Ingest that tick set (pandas path)</td><td class="num">0.29 s</td><td><span class="state good">Measured, 2-vCPU container</span></td></tr>
+                <tr><th scope="row">kdbtrade</th><td>Peak resident memory at the cap</td><td class="num">~240 MB</td><td><span class="state good">Measured, 2-vCPU container</span></td></tr>
+                <tr><th scope="row">kdbtrade</th><td>kdb+ ingestion and query latency</td><td class="num">—</td><td><span class="state warn">Not benchmarked: no licence</span></td></tr>
+                <tr><th scope="row">flashcart</th><td>10 concurrent reservations vs 5 units of stock</td><td class="num">5 succeed</td><td><span class="state good">TestContainers, real PostgreSQL</span></td></tr>
+                <tr><th scope="row">flashcart</th><td>Sustained req/s and p99 under load</td><td class="num">—</td><td><span class="state warn">k6 script written, not yet run</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="tbl-head">
+            <p class="prov">The two dashes are the point. kdb+ personal edition needs a per-user licence
+               I have not registered, so the q layer's throughput is written but unmeasured, and the
+               demo falls back to a pandas re-implementation that announces itself. flashcart ships a
+               k6 script that ramps to 1,000 virtual users, but nobody has run it on hardware worth
+               quoting, so there is no number here.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ about -->
+  <section id="about">
+    <div class="wrap">
+      <h2 class="sec-head">About</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>What I work on</h3>
+          <p class="desc">Backend services in Java and Python — distributed transactions, event-driven
+             flows over Kafka, caching and locking that behaves under concurrency — and the
+             quantitative side of that: tick storage, backtests, retrieval pipelines. I like problems
+             where correctness is checkable and the checking is the hard part.</p>
+        </article>
+        <article class="card">
+          <h3>How I report numbers</h3>
+          <p class="desc">A figure gets published only with the run behind it: the window, the corpus,
+             the hardware. If I have not measured something, the space stays empty instead of getting
+             filled with a plausible number. The visitor counter on the demos starts at zero and is
+             never seeded.</p>
+        </article>
+        <article class="card">
+          <h3>Contact</h3>
+          <p class="desc">GitHub <a href="https://github.com/Artic853">@Artic853</a> — issues and pull
+             requests on any of these repositories reach me. BITS Pilani, Hyderabad campus.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>Every figure on this page is read from a results file or benchmark committed in the repo it
+       describes: <span class="mono">arbitrage/results/metrics.json</span>,
+       <span class="mono">finsight/data/eval_at_scale.json</span>,
+       <span class="mono">finsight/stream/bench.py</span>, <span class="mono">kdbtrade/DEPLOY.md</span>.
+       Nothing here is estimated.</p>
+    <p>Built as a static page — no trackers, no external requests except to the demo backends listed
+       above, and only once they are deployed.</p>
+  </div>
+</footer>
+
+</div><!-- /.viz-root -->
+
+<script>
+(function () {
+  "use strict";
+
+  /* ------------------------------------------------------------------ *
+   * DEMO URLS — fill these in after deploying, e.g.
+   *   arbitrage: "https://arbitrage-demo.onrender.com"
+   * Leave a value as null while that demo is not deployed: the card then
+   * shows "Demo not yet deployed" instead of a dead link, and the entry is
+   * skipped by the visitor counter. No URL is ever guessed.
+   * Origins only — no trailing slash.
+   * ------------------------------------------------------------------ */
+  var DEMOS = {
+    finsight:  null,
+    arbitrage: null,
+    kdbtrade:  null,
+    flashcart: null   // no free tier fits this stack; set only if self-hosted
+  };
+
+  /* ---------------------------------------------------------- demo links */
+  Object.keys(DEMOS).forEach(function (key) {
+    var url = DEMOS[key];
+    if (typeof url !== "string" || !/^https?:\/\//.test(url)) return;  // stays "not yet deployed"
+    var slot = document.querySelector('.nodemo[data-demo="' + key + '"]');
+    if (!slot) return;
+    var a = document.createElement("a");
+    a.className = "btn primary";
+    a.href = url.replace(/\/+$/, "");
+    a.rel = "noopener";
+    a.textContent = "Live demo";
+    slot.parentNode.replaceChild(a, slot);
+  });
+
+  /* ------------------------------------------------------- theme toggle */
+  var root = document.documentElement;
+  var btn = document.getElementById("theme-toggle");
+  var STORE = "hub-theme";
+
+  function prefersDark() {
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function isDark() {
+    var t = root.getAttribute("data-theme");
+    return t ? t === "dark" : prefersDark();
+  }
+  function paint() {
+    var dark = isDark();
+    btn.textContent = dark ? "Light" : "Dark";
+    btn.setAttribute("aria-pressed", dark ? "true" : "false");
+    btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+  }
+  try {
+    var saved = localStorage.getItem(STORE);
+    if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+  } catch (e) { /* storage blocked — fall back to the OS preference */ }
+  paint();
+  btn.addEventListener("click", function () {
+    var next = isDark() ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem(STORE, next); } catch (e) {}
+    paint();
+  });
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    var onChange = function () { if (!root.getAttribute("data-theme")) paint(); };
+    if (mq.addEventListener) mq.addEventListener("change", onChange);
+    else if (mq.addListener) mq.addListener(onChange);
+  }
+
+  /* ------------------------------------------------- combined visitor count
+   * Sums unique_visitors across every deployed demo backend. Needs CORS on
+   * those backends (see HANDOFF.md). If nothing is deployed, or every fetch
+   * fails, the badge stays hidden — a placeholder number is never shown.
+   * -------------------------------------------------------------------- */
+  var origins = Object.keys(DEMOS)
+    .map(function (k) { return DEMOS[k]; })
+    .filter(function (u) { return typeof u === "string" && /^https?:\/\//.test(u); })
+    .map(function (u) { return u.replace(/\/+$/, ""); });
+
+  if (origins.length) {
+    var badge = document.getElementById("usage-badge");
+    var out = document.getElementById("usage-count");
+    var label = document.getElementById("usage-label");
+    var ctl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 6000);
+
+    Promise.all(origins.map(function (origin) {
+      return fetch(origin + "/api/usage", {
+        method: "GET",
+        mode: "cors",
+        cache: "no-store",
+        signal: ctl ? ctl.signal : undefined
+      })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var n = d && d.unique_visitors;
+          return typeof n === "number" && isFinite(n) && n >= 0 ? n : null;
+        })
+        .catch(function () { return null; });
+    })).then(function (counts) {
+      clearTimeout(timer);
+      var live = counts.filter(function (n) { return n !== null; });
+      if (!live.length) return;                       // every backend unreachable -> stay hidden
+      var total = live.reduce(function (a, b) { return a + b; }, 0);
+      out.textContent = total.toLocaleString();
+      label.textContent = "unique visitor" + (total === 1 ? "" : "s") +
+        " across " + live.length + " live demo" + (live.length === 1 ? "" : "s");
+      badge.hidden = false;
+    }).catch(function () { clearTimeout(timer); });   // hidden badge stays hidden
+  }
+})();
+</script>
+</body>
+</html>

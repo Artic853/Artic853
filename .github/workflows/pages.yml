@@ -1,0 +1,58 @@
+name: Deploy portfolio hub to GitHub Pages
+
+# Publishes index.html (and the sibling intelligent-highway-ai/ simulation it
+# links to) as a static site. No build step: the hub is one self-contained file.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "intelligent-highway-ai/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; let a run in progress finish rather than cancelling it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble the site
+        run: |
+          set -euo pipefail
+          test -f index.html          # fail loudly if the hub is missing
+          mkdir -p _site
+          cp index.html _site/
+          # The hub links to intelligent-highway-ai/ as a relative path.
+          if [ -d intelligent-highway-ai ]; then
+            cp -R intelligent-highway-ai _site/intelligent-highway-ai
+          fi
+          # Jekyll would otherwise ignore files and folders beginning with "_".
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
