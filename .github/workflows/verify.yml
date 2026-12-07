@@ -1,5 +1,8 @@
 name: Simulation checks
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -16,3 +19,15 @@ jobs:
           cd intelligent-highway-ai
           node --check script.js
           python gazebo_sim/tests/test_controller_logic.py
+      - name: Exercise the static demo in Chrome
+        run: |
+          python -m pip install playwright
+          python intelligent-highway-ai/tests/browser_smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: highway-browser-demo
+          if-no-files-found: error
+          path: |
+            intelligent-highway-ai/index.html
+            intelligent-highway-ai/script.js
+            intelligent-highway-ai/styles.css
