@@ -4,6 +4,12 @@ An interactive highway-safety prototype that demonstrates how an agentic AI syst
 
 Author: Shreya Kumari
 
+## Run the browser demo
+
+Open `index.html` alongside `script.js` and `styles.css`. Choose a scenario to switch to manual control. Use the automatic mode button to resume cycling. This is an educational simulation with synthetic inputs and simplified logic. It has no vehicle interface and has not been validated for driving.
+
+From the `intelligent-highway-ai` directory, run `python gazebo_sim/tests/test_controller_logic.py` to exercise four controller scenarios with Gazebo interfaces stubbed. Run `node --check script.js` to check the browser script syntax. These checks do not exercise the Gazebo renderer or video model.
+
 ## Public Links
 
 - Complete project: <https://github.com/Artic853/Artic853/tree/main/intelligent-highway-ai>
