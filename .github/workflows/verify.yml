@@ -1,0 +1,33 @@
+name: Simulation checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify
+        run: |
+          cd intelligent-highway-ai
+          node --check script.js
+          python gazebo_sim/tests/test_controller_logic.py
+      - name: Exercise the static demo in Chrome
+        run: |
+          python -m pip install playwright
+          python intelligent-highway-ai/tests/browser_smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: highway-browser-demo
+          if-no-files-found: error
+          path: |
+            intelligent-highway-ai/index.html
+            intelligent-highway-ai/script.js
+            intelligent-highway-ai/styles.css

@@ -1533,6 +1533,8 @@ document.querySelectorAll(".scenario-tabs button").forEach((button) => {
   button.addEventListener("click", () => {
     sim.autoLive = false;
     ui.autoLiveBtn.classList.remove("live-on");
+    ui.autoLiveBtn.textContent = "Manual";
+    ui.autoLiveBtn.setAttribute("aria-pressed", "false");
     setScenario(button.dataset.scenario);
   });
 });
@@ -1559,6 +1561,7 @@ ui.nextLayerBtn.addEventListener("click", () => {
 ui.autoLiveBtn.addEventListener("click", () => {
   sim.autoLive = !sim.autoLive;
   ui.autoLiveBtn.classList.toggle("live-on", sim.autoLive);
+  ui.autoLiveBtn.setAttribute("aria-pressed", String(sim.autoLive));
   ui.autoLiveBtn.textContent = sim.autoLive ? "Auto live" : "Manual";
   sim.nextScenarioAt = sim.time + 3;
 });
@@ -1574,4 +1577,5 @@ document.getElementById("resetBtn").addEventListener("click", resetSimulation);
 });
 
 setScenario("clear");
+ui.autoLiveBtn.setAttribute("aria-pressed", String(sim.autoLive));
 requestAnimationFrame(frame);
